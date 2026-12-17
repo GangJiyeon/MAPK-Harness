@@ -2,53 +2,31 @@
 
 [개발 로드맵](docs/PROJECT_CONTEXT.md) · [의사결정 및 구현 기록](docs/DEVELOPMENT_LOG.md) · [공부 노트](study/README.md)
 
-MAPK-Harness studies two related questions: how the measured activity of a compound
-differs across KRAS variants, and how differences in signaling protein abundance
-could change simulated ERK suppression between cells carrying the same mutation.
-The project also evaluates the provenance, reproducibility, and failure handling
-of the tools used to explore these questions.
+MAPK-Harness estimates **KRAS G12D biochemical activity** from a molecular
+SMILES string. The local Flask app reports predicted pIC50 and IC50 in nM,
+shows the closest training-set similarity and flags known input collisions.
+It also displays a 2D drawing and an interactive 3D structure.
 
-This is an engineering and simulation project. Biochemical potency, cellular pERK,
-and ODE output are different quantities; none alone establishes a patient's
-response. The emphasis is on explicit assumptions, comparison against baselines,
-and failure detection.
+## Current status
 
-## Current status and 30-day plan
-
-**Implemented:** BindingDB extraction and assay classification, mechanism-specific
-datasets, scaffold/patent split preparation, five-seed Random Forest baseline,
-and a G12D–WT exchange-assay selectivity table (120 shared molecules). The
-corresponding scripts are in `notebooks/`. The generated data and result CSVs
-under `data/processed/` are not committed; rerun the scripts with the source data
-to reproduce them.
-
-**Planned:** GCN evaluation on comparable splits; a verified Kholodenko-based
-ODE; an explicitly assumed potency-to-ODE input mapping; paired virtual-cell
-simulations and sensitivity analysis; provenance-aware prediction, simulation,
-and drug-likeness tools; and a budget-matched agent harness with fault injection.
-`backend/main.py` is a local Flask prediction app (RF G with an optional 3D
-conformer view); the ODE and stochastic modules in `backend/` are still empty
-placeholders, and `frontend/` is an unmodified Vite starter, not a working simulator.
-
-The work is grouped into ten three-day cycles: study the relevant concepts,
-implement one slice, then verify and record the result.
-
-| Cycle | Deliverable |
+| Component | Status |
 |---|---|
-| 01 | Define data flow, units, provenance, and the biochemical-to-cellular boundary |
-| 02 | Freeze the evaluation candidate pool and oracle using the existing selectivity table; check train/test overlap and lookup rules |
-| 03 | Train a GCN and compare it with RF on the same split and metrics |
-| 04 | Reproduce the reference MAPK ODE and check trajectories, units, and conservation |
-| 05 | Define and stress-test the assumed drug-effect mapping to ODE inputs |
-| 06 | Simulate paired untreated/treated virtual cells with varied protein abundance |
-| 07 | Calculate AUC-based responses and sensitivity under stated distribution assumptions |
-| 08 | Connect prediction, lookup, simulation, and drug-likeness tools with explicit error and provenance fields |
-| 09 | Compare equal-budget candidate search baselines and test fault detection |
-| 10 | Reproduce the pipeline, document limitations, and run a small H₂ or LiH VQE-to-classical energy comparison |
+| BindingDB preparation | Reviewed v2 assay labels, biochemical training data and a separate G12D–WT selectivity table |
+| Activity prediction | Random Forest model G trained on 1,635 rows after scaffold-based evaluation |
+| Model comparison | RF and GCN evaluated on the same five outer folds for regression and ranking |
+| Local app | Flask prediction API, model comparison and RDKit molecular viewer |
+| MAPK simulation | Planned ODE, potency-to-inhibition mapping, paired virtual cells and sensitivity analysis |
+| Agent evaluation | Planned candidate search under a fixed tool budget, with baselines and fault injection |
+| Quantum chemistry | Planned molecular energy benchmark using VQE |
 
-The day-30 quantum calculation is a small, separate computational experiment. It
-does not predict KRAS binding, IC50, or cell response. It is included as an
-extension to the learning plan, not a dependency of the MAPK simulator or harness.
+[Run locally](#reproduce) · [Evaluation results](#results) · [Decision log](docs/DEVELOPMENT_LOG.md)
+
+### Quantum chemistry
+
+The planned quantum experiment compares the ground-state energy of H₂ or LiH
+from a variational quantum eigensolver (VQE) with a classical reference at the
+same geometry and basis set. The comparison targets energy error and convergence.
+It runs independently of the activity predictor and MAPK simulation.
 
 ## The question
 
@@ -61,7 +39,7 @@ different KRAS variants. G12D–WT selectivity is one assay-level comparison; it
 does not by itself quantify clinical toxicity.
 
 **Non-genetic axis** — Cells carrying the same mutation still respond differently.
-This project varies protein abundance across simulated cells to examine one
+The planned simulation will vary protein abundance across simulated cells to examine one
 possible extrinsic source of heterogeneity. It does not assume that this source
 dominates every KRAS G12D cell line or treatment condition.
 
@@ -74,7 +52,7 @@ Two papers ground this framing:
 
 Both carry conditions. Neither claims to explain drug response in KRAS G12D cancer
 in full, and the second uses a model with ERK–nuclear-pore regulation that the
-simplified Kholodenko model here does not include.
+proposed reduced Kholodenko model does not include.
 
 ## Planned architecture
 
@@ -125,158 +103,169 @@ simulate_population(pic50, dose_nM, n_cells, seed) -> {
 check_druglike(smiles) -> {mw, logp, qed, passes, error}
 ```
 
-The intended interface distinguishes measured lookup values, model predictions,
+These proposed functions are separate from the current Flask API. The intended interface distinguishes measured lookup values, model predictions,
 and assumption-based simulation outputs. Errors are returned explicitly so the
 harness can test failure handling.
 
 ## Data
 
-BindingDB release 202611 (2026-10-31), md5 verified.
+[BindingDB release 202611](docs/adr/ADR-000-data-availability.md) provided
+3,243,660 measurements. The extraction retained 30,278 KRAS target records.
+The G12D filter excluded complexes, required an exact positive IC50 and
+retained pIC50 ≤ 10, leaving 3,881 measurements for assay review.
 
-### Filtering
+### Reviewed datasets (v2)
 
-| Step | Records |
-|---|---|
-| All measurements | 3,243,660 |
-| KRAS in target name | 30,278 |
-| G12D variant | 8,284 |
-| Single target (complexes removed) | 4,956 |
-| IC50 with `=` relation | 3,934 |
-| Outliers removed (pIC50 > 10) | **3,881** |
+The original classifier matched `perk` inside `PerkinElmer`, assigning some
+biochemical assays to the cellular group. The [assay review](study/01-assay-review.md)
+introduced word boundaries and assay-specific rules. Records with conflicting
+variant annotations, covalent labeling or unresolved mechanisms were excluded
+from training.
 
-Complexes were removed because records naming SOS1, RAF or PI3K alongside KRAS
-measure protein-protein interaction inhibition, a different mechanism. Records with
-`>` (2,620) and `<` (1,529) are kept separately — they carry information but are not
-values.
+| Dataset | Measurements | Aggregated rows | Scaffolds | Patents | Mean pIC50 |
+|---|---:|---:|---:|---:|---:|
+| Binding | 1,484 | 1,221 | 421 | 8 | 7.41 |
+| Nucleotide exchange | 483 | 414 | 163 | 9 | 8.49 |
+| **Biochemical (binding + exchange)** | **1,967** | **1,635** | **583** | **17** | **7.68** |
+| Cellular | 444 | 437 | 97 | 1 | 7.07 |
+| Mixed (biochemical + cellular) | 2,411 | 2,072 | 585 | 18 | 7.55 |
 
-### Assay mechanisms are not interchangeable
+[Dataset construction](notebooks/08_build_datasets.py) takes the median pIC50
+within each combination of ligand InChIKey, SMILES, patent, assay class and
+assay ID. The biochemical training table contains 1,634 distinct canonical
+structures. Its target mixes two assay mechanisms, with no assay ID as input.
 
-Mean pIC50 differs by up to three log units depending on what the assay measured.
-Training on the pooled set would teach the model which experiment a record came
-from rather than how tightly a compound binds.
+### G12D–WT selectivity
 
-| Mechanism | Molecules (G12D) | Mean pIC50 |
-|---|---|---|
-| exchange (SOS1-mediated nucleotide exchange) | 350 | 8.59 |
-| binding | 233 | 8.26 |
-| cellular (ERK phosphorylation in cells) | 921 | 7.30 |
-| covalent labeling | 332 | — |
-| no assay description | 437 | — |
+The [selectivity analysis](notebooks/14_mutation_pipeline.py) pairs median
+exchange-assay measurements by InChIKey for 120 compounds.
 
-**422 records were excluded after reading the assay text.** They measure covalent
-labeling by mass spectrometry over up to 24 hours — a reaction rate, not a
-reversible binding affinity — and the description specifies K-Ras (1-169) **G12C**,
-contradicting the G12D label on those rows. A patent covering several variants had
-its assay description generalized across all of them. This is the clearest example
-in the dataset of why the validation layer exists: the label alone is not reliable.
-
-### Datasets
-
-| Name | Molecules | Scaffolds | Patents | Mean pIC50 |
-|---|---|---|---|---|
-| cellular | 1,450 | 361 | 8 | 7.16 |
-| biochem (exchange + binding) | 652 | 233 | 13 | 8.47 |
-| mixed | 2,102 | 594 | 21 | 7.57 |
-
-The RF baseline has been run on all three datasets. GCN comparison on matched
-splits is planned. Pooling assay mechanisms remains an experimental comparison,
-not evidence that they are interchangeable.
-
-### Selectivity dataset
-
-Exchange assays run purified protein against several variants, so the same compound
-often appears under more than one. Cellular assays use variant-specific cell lines
-and barely overlap (G12D ∩ WT: 17 molecules).
-
-| Pair, exchange assays | Shared molecules |
-|---|---|
-| G12D ∩ WT | **120** |
-| G12D ∩ G12C | 46 |
-
-```
+```text
 selectivity = pIC50(G12D) − pIC50(WT)
-range −1.55 to 2.42, median 1.43, sd 0.76, 13 negative
+range −1.55 to 2.42, median 1.43, sample SD 0.76, 3 negative values
 ```
 
-Potency and selectivity have a near-zero correlation in this table (**0.041**), and
-the top five by each measure share **no molecules**. Ranking by potency alone does
-not solve the task.
-
-### Splits
-
-Scaffold split with shuffled scaffold groups, verified to share no scaffold between
-train and test. Patent split is reported as a secondary evaluation.
-
-Two earlier split implementations were discarded. Assigning the largest scaffold
-groups to the test set left only three scaffolds there; assigning the smallest left
-a test set made almost entirely of singletons. Shuffling the groups before filling
-the training set to 80% gives a test set whose scaffold sizes range from 1 to 71.
+The Pearson correlation between G12D potency and selectivity was 0.041.
+The two top-five lists had no compounds in common. The current predictor
+estimates G12D potency only. WT activity requires separate evidence.
 
 ## Results
 
-### Random Forest baseline
+### RF G and GCN on v2
 
-Morgan fingerprint, radius 2, 2048 bits. Five seeds.
+The [nested evaluation](study/01-nested-g.md) grouped rows by Murcko scaffold.
+Each outer fold held out 327 rows. Three inner folds selected among four RF
+settings or chose the training epoch for one GCN architecture. Both models
+used the same outer test rows. The table reports means across five folds.
 
-| Dataset | Scaffold split R² | Random split R² | Mean predictor R² |
-|---|---|---|---|
-| biochem | 0.392 ± 0.136 | 0.600 ± 0.072 | −0.018 |
-| mixed | 0.371 ± 0.247 | 0.612 ± 0.015 | −0.066 |
-| cellular | 0.296 ± 0.165 | 0.493 ± 0.048 | −0.144 |
+| Model | R² | MAE | RMSE | Spearman ρ | Precision@10 | Recall@10 | EF@10 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| RF G | 0.628 | 0.575 | 0.777 | 0.788 | 76% | 22.4% | 7.32 |
+| GCN | 0.565 | 0.653 | 0.843 | 0.752 | 52% | 15.4% | 5.04 |
 
-Random split sits roughly 0.20 above scaffold split across all three, which
-quantifies how much of the apparent performance is scaffold memorization. RMSE
-of 0.88–0.96 means predictions are off by about an order of magnitude in IC50 —
-useful for triage, not for precision.
+MAE and RMSE use pIC50 units. Each fold defined hits by measured pIC50 at
+or above the 33rd-highest value, including ties (33–37 rows). RF G recovered
+7.6 hits per ten selections on average. EF compares the hit rate with random
+selection. The app reads the saved [regression](study/02-compare.csv) and
+[ranking](study/02-ranking.csv) results for K = 10 and 33.
 
-The variance on `mixed` is large because a single 140-molecule scaffold may or may
-not land in the test set. GCN comparisons will use ten seeds.
+RF G achieved higher R² in all five folds and was selected for the app.
+Its 4,102 features combine 2,048 chiral Morgan bits at radius 2, 2,048
+stereo-specific features through radius 5 and six molecular descriptors.
+[Final training](molbind/train.py) used all 1,635 rows, 300 trees,
+`max_features=0.1`, `min_samples_leaf=1` and seed 42. The reported metrics
+come from held-out predictions, separate from this full-data fit.
 
-### Model comparison and simulation roadmap
+### Earlier experiments
 
-[Scaffold cross-validation](study/02-gcn.md) on v2 gave mean R² of 0.628 for RF G and 0.565 for GCN. The [local Flask app](study/01-serving.md) uses RF G and displays an optional 3D conformer. Simulation and agent evaluation remain on the [roadmap](docs/PROJECT_CONTEXT.md).
+The original 652-row biochemical baseline averaged R² 0.392 on shuffled
+scaffold splits and 0.600 on random splits across five seeds. The [RF experiments](study/01-experiment.md)
+explored fingerprint size, stereochemistry and tree settings. Both the data
+and evaluation protocol changed before the v2 comparison. On shared evaluation
+rows, fixed model F scored 0.5200 with v1 and 0.5216 with v2 training data.
+See the [matched comparison](study/01-assay-review.md) for the split details.
 
 ## Limitations
 
-- **Single source.** All G12D records come from US patents; none are peer reviewed.
-  Applicants have an incentive to report their own compounds favorably.
-- **Applicant concentration.** Ten patents account for 90.7% of molecules, so the
-  model may only generalize within the chemical space those groups explored. This is
-  the direct motivation for applicability-domain checks in the harness.
-- **No experimental validation.** The cell population model is mechanistic and
-  unvalidated. It is a hypothesis explored in simulation.
-- **Evaluation target.** The candidate-pool oracle and train/test separation are
-  still to be fixed. A tool-derived exhaustive ranking measures tool use under a
-  call budget, not drug efficacy; a held-out measured oracle answers a different
-  question and must be labeled separately.
-- **No literature anchor.** MRTX1133 and other reference inhibitors come from ChEMBL
-  and are absent here. Acquiring them separately is pending.
-- **Mechanism coverage.** Selectivity rests on 120 exchange-assay molecules;
-  the binding set (34) was too small to include.
+- Scaffold separation allows shared patent sources. The [external data audit](study/01-external.md)
+  identified overlap with existing KRAS data. Independent external validation
+  and patent-held-out evaluation remain open.
+- [Four stereoisomer pairs](study/01-stereo-audit.md) still produce identical
+  RF inputs. Examples 325 and 326 differ 24.75-fold in measured IC50.
+- Maximum Tanimoto similarity describes structural proximity. Individual
+  prediction errors have yet to be calibrated against similarity.
+- Biochemical potency alone cannot establish cellular ERK suppression,
+  patient response or clinical safety. The proposed agent evaluation still
+  requires a fixed candidate pool and a separate source of reference scores.
 
 ## Reproduce
 
+### Prepare the local data
+
+Run from the repository root. The development environment used Python 3.11.14.
+Raw data, processed tables and trained weights are excluded from Git.
+Place the three extracted BindingDB 202611 files in `data/raw/` with these names:
+
+- `BindingDB_All.tsv`
+- `BindingDB_rsid_eaids.tsv`
+- `BindingDB_Assays.tsv`
+
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python notebooks/10_env_check.py
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+mkdir -p data/processed
+python notebooks/02_extract_kras.py
+python notebooks/03_classify.py
+python notebooks/05_patent_check.py
+python notebooks/06_assay_join.py
+python notebooks/07_assay_classify.py
+python notebooks/08_build_datasets.py
 ```
 
-```
-notebooks/02_extract_kras.py      BindingDB → KRAS records
-notebooks/03_classify.py          variant, complex status, IC50 relation
-notebooks/05_patent_check.py      scaffold and patent distribution
-notebooks/06_assay_join.py        join assay descriptions
-notebooks/07_assay_classify.py    classify by mechanism
-notebooks/08_build_datasets.py    three datasets
-notebooks/09_featurize_split.py   fingerprints and scaffold splits
-notebooks/11_rf_baseline.py       RF baseline
-notebooks/12_sanity_checks.py     outliers, fingerprints, prediction spread
-notebooks/13_mutation_survey.py   all variants through the pipeline
-notebooks/14_mutation_pipeline.py selectivity dataset
+### Train and run the app
+
+```bash
+python -m molbind.train
+python -m unittest discover -s tests -v
+python -m backend.main
 ```
 
-Decision records are in `docs/adr/`.
+Training writes `model_g.joblib` and `model_g.json` under `data/processed/v2/`.
+With a trusted local model already present, start with the last command.
+Open [the Flask app](http://127.0.0.1:5050/). Flask serves the UI directly.
+The separate Vite starter in `frontend/` is unused.
+
+Both POST endpoints accept JSON with a single `smiles` string.
+
+| Endpoint | Output |
+|---|---|
+| `/api/predict` | pIC50, IC50 in nM, canonical SMILES, training membership, similarity, stereo collision flag and model ID |
+| `/api/conformer` | Elements, coordinates, bonds and generation method |
+
+The [viewer](study/01-serving.md) supports rotation, zoom, hydrogen display
+and reset. RDKit generates one possible conformer with ETKDGv3 and attempts
+MMFF94 optimization when parameters are available. This structure is for
+display only. It does not establish a protein-bound pose. The app falls back
+to 2D when 3D generation is unavailable.
+
+### Rebuild the analysis tables
+
+After dataset preparation, run the selectivity analysis independently.
+Run scripts 26–28 in order to regenerate the comparison tables. Script 26
+expects the reviewed 1,635-row snapshot. Scripts 27 and 28 reuse saved
+outer-fold predictions and update the corresponding results in `study/`.
+
+```bash
+python notebooks/14_mutation_pipeline.py
+python notebooks/26_nested_g.py
+python notebooks/27_gcn_compare.py
+python notebooks/28_rank.py
+```
+
+The [external overlap audit](notebooks/22_external_overlap.py) requires a
+separate local JSON snapshot in `data/extcheck/`. It is optional for training
+and serving. See the [study index](study/README.md) for earlier experiments.
 
 ## Citation
 
