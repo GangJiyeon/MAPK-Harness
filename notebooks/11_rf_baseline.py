@@ -1,7 +1,6 @@
 import numpy as np
 import pandas as pd
-from rdkit import Chem
-from rdkit.Chem import rdFingerprintGenerator
+from molecular_features import fingerprint
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import r2_score, mean_squared_error, mean_absolute_error
@@ -9,11 +8,6 @@ from rdkit import RDLogger
 RDLogger.DisableLog('rdApp.*')
 
 SEEDS = [0, 1, 2, 3, 4]
-gen = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=2048)
-
-def fingerprint(smi):
-    m = Chem.MolFromSmiles(smi)
-    return np.array(gen.GetFingerprint(m), dtype=np.uint8) if m else None
 
 def scaffold_split(df, test_frac=0.2, seed=42):
     rng = np.random.default_rng(seed)
@@ -64,7 +58,7 @@ for name in ["cellular", "biochem", "mixed"]:
                      "seed": seed, **evaluate(y[rte], rf2.predict(X[rte]))})
 
 res = pd.DataFrame(rows)
-res.to_csv("data/processed/rf_baseline_raw.csv", index=False)
+res.to_csv("data/processed/rf_baseline_chiral_raw.csv", index=False)
 
 summary = (res.groupby(["dataset", "split", "model"])[["R2", "RMSE", "MAE"]]
              .agg(["mean", "std"]).round(3))

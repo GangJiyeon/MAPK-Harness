@@ -1,5 +1,6 @@
 import pandas as pd
-import re
+from pathlib import Path
+from assay_rules import annotate
 
 df = pd.read_csv("data/processed/kras_classified.csv", dtype=str)
 df["ic50_nM"] = pd.to_numeric(df["ic50_nM"], errors="coerce")
@@ -14,23 +15,8 @@ m = df.merge(rsid, on="BindingDB Reactant_set_id", how="left")
 m[["ENTRYID", "ASSAYID"]] = m["ENTRYID_ASSAYID"].str.split("_", n=1, expand=True)
 m = m.merge(assays, on=["ENTRYID", "ASSAYID"], how="left")
 
-def classify(s):
-    if any(k in s for k in ["phosphorylation of erk", "perk", "cell",
-                            "proliferation", "viability"]):
-        return "cellular"
-    if any(k in s for k in ["covalent", "covalently label"]):
-        return "covalent"
-    if any(k in s for k in ["nucleotide exchange", "gdp exchange",
-                            "sos1-mediated", "sos-mediated", "bodipy"]):
-        return "exchange"
-    if any(k in s for k in ["binding", "tr-fret", "trfret", "htrf"]):
-        return "binding"
-    if "biochemical" in s:
-        return "biochem_unspecified"
-    return "unknown"
-
-both = (m["ASSAY_NAME"].fillna("") + " | " + m["DESCRIPTION"].fillna("")).str.lower()
-m["assay_class"] = both.apply(classify)
+annotate(m)
+m = m[m.eligible].copy()
 
 # 파이프라인 통과분만
 ok = m[(m["is_complex"] == "False") & (m["ic50_rel"] == "=") &
@@ -116,5 +102,6 @@ print(tbl.nlargest(10, "selectivity").round(2).to_string())
 tbl = tbl.reset_index()
 smi = ok.drop_duplicates("Ligand InChI Key").set_index("Ligand InChI Key")["Ligand SMILES"]
 tbl["SMILES"] = tbl["Ligand InChI Key"].map(smi)
-tbl.to_csv("data/processed/selectivity_g12d_wt.csv", index=False)
+Path("data/processed/v2").mkdir(exist_ok=True)
+tbl.to_csv("data/processed/v2/selectivity_g12d_wt.csv", index=False)
 print(tbl.shape, tbl["SMILES"].notna().sum())

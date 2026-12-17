@@ -1,5 +1,7 @@
 # MAPK-Harness
 
+[개발 로드맵](docs/PROJECT_CONTEXT.md) · [의사결정 및 구현 기록](docs/DEVELOPMENT_LOG.md) · [공부 노트](study/README.md)
+
 MAPK-Harness asks why KRAS G12D inhibitors work differently across patients and
 across cells in pancreatic cancer. It approaches this along two axes: a **genetic
 axis** comparing drug response across KRAS variants, and a **non-genetic axis**
@@ -56,7 +58,8 @@ Validation
 Harness
   ReAct loop over three tools
   task: find compounds that inhibit G12D while sparing wild-type
-  baselines: random / potency ranking / budget-matched search / ReAct
+  baselines: random / potency ranking / budget-matched search
+  system under test: ReAct loop
 ```
 
 The ODE is a reduced Kholodenko (2000) cascade — RAF\*, MEK-P, MEK-PP, ERK-P,
@@ -189,9 +192,9 @@ useful for triage, not for precision.
 The variance on `mixed` is large because a single 140-molecule scaffold may or may
 not land in the test set. GCN comparisons will use ten seeds.
 
-### GCN, cell population, sensitivity, harness
+### Model comparison and simulation roadmap
 
-In progress.
+[Scaffold cross-validation](study/02-gcn.md) on v2 gave mean R² of 0.628 for RF G and 0.565 for GCN. The [local Flask app](study/01-serving.md) uses RF G and displays an optional 3D conformer. Simulation and agent evaluation remain on the [roadmap](docs/PROJECT_CONTEXT.md).
 
 ## Limitations
 

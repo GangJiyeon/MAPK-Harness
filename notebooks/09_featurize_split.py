@@ -1,18 +1,9 @@
 import pandas as pd
 import numpy as np
-from rdkit import Chem
-from rdkit.Chem import rdFingerprintGenerator
+from molecular_features import fingerprint
 from rdkit import RDLogger
 RDLogger.DisableLog('rdApp.*')
 
-RADIUS, NBITS = 2, 2048
-gen = rdFingerprintGenerator.GetMorganGenerator(radius=RADIUS, fpSize=NBITS)
-
-def fingerprint(smi):
-    m = Chem.MolFromSmiles(smi)
-    if m is None:
-        return None
-    return np.array(gen.GetFingerprint(m), dtype=np.uint8)
 
 def scaffold_split(df, test_frac=0.2, seed=42):
     """골격 그룹을 무작위 순서로 나눔."""
@@ -49,7 +40,7 @@ for name in ["cellular", "biochem", "mixed"]:
     print(f"  겹치는 scaffold: {len(overlap)}  (0이어야 정상)")
     print(f"  평가셋 골격 크기: {df.iloc[te].groupby('scaffold').size().describe().to_dict()}")
 
-    np.savez(f"data/processed/feat_{name}.npz",
+    np.savez(f"data/processed/feat_{name}_chiral.npz",
              X=X, y=y, train_idx=tr, test_idx=te)
 
 

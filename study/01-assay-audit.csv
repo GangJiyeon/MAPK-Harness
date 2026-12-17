@@ -1,0 +1,29 @@
+ENTRYID_ASSAYID,Patent Number,previous,assay_class,eligible,rows,review
+10560_1,US11306087,cellular,exchange,False,24,G12C/C118A description conflicts with G12D target
+10844_2,US11453683,cellular,binding,True,675,"GDP-loaded G12D, Cy5 tracer displacement"
+11110_1,US11566007,biochem_unspecified,covalent,False,422,Covalent labeling; G12C protocol
+11445_1,US20230279025,cellular,cellular,True,444,"AGS cells, ERK phosphorylation"
+11589_1,US20230339981,binding,binding,True,177,
+11614_1,US20230348495,exchange,exchange,True,37,
+11786_2,US20240025919,exchange,exchange,True,286,
+12101_1,US20240174692,exchange,exchange,True,10,
+12166_1,US20240217982,cellular,exchange,True,44,SOS and fluorescent GDP exchange
+12197_1,US20240239813,cellular,binding,True,52,GTP-Red binding kit
+12223_2,US20240190862,cellular,exchange,False,1,C118A plus G12C or G12D
+12318_1,US20240294551,cellular,binding,True,408,"G12D, KRPep-2d TR-FRET"
+12318_2,US20240294551,cellular,exchange,False,408,G12D with C118A
+12376_1,US20240327425,binding,binding,True,32,
+12378_1,US20240327433,exchange,exchange,True,9,
+12492_1,US20240383915,exchange,exchange,True,20,
+12493_1,US20240383922,binding,binding,True,50,
+12494_1,US20240383924,exchange,exchange,True,11,
+12667_1,US20250042919,exchange,exchange,True,61,
+12940_1,US20250163064,cellular,binding,True,71,"G12D, KRPep-2d TR-FRET"
+12940_2,US20250163064,cellular,exchange,False,71,G12D with C118A
+12946_2,US20250163072,binding,interaction,False,6,KRAS-BRAF interaction with CYPA
+13169_1,US20260049089,unknown,unknown,False,6,
+13169_2,US20260049089,unknown,unknown,False,6,
+13169_3,US20260049089,unknown,unknown,False,4,
+13388_1,US12466840,exchange,exchange,True,5,
+9740_1,US10940139,binding,binding,True,19,
+,US20250195521,unknown,unknown,False,522,

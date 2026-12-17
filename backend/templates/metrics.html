@@ -1,0 +1,35 @@
+<section class="metrics" aria-labelledby="bench">
+  <div class="line">
+    <h2 id="bench"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></svg>모델 성능 비교</h2>
+    <div class="switch" role="radiogroup" aria-label="추천 후보 수">
+      {% for k in metrics %}
+      <label><input type="radio" name="top" value="{{k}}" {% if loop.first %}checked{% endif %}><span>Top {{ k }}</span></label>
+      {% endfor %}
+    </div>
+  </div>
+  <p>분자 골격을 나눠 5회 검증한 평균이에요. 매회 327개 중 실측 pIC50 상위 33위까지 동점을 포함한 33~37개를 우수 후보로 정했어요.</p>
+  {% for k, models in metrics.items() %}
+  <div class="panel top{{k}}">
+    <div class="highlight">RF G가 추천한 {{k}}개 중 평균 <b>{{'%.1f'|format(models[0].hits)}}개</b>가 우수 후보였어요.</div>
+    <table aria-label="Top {{k}} 검증 결과">
+      <thead><tr><th scope="col">평가 지표</th><th scope="col">RF G</th><th scope="col">GCN</th></tr></thead>
+      <tbody>
+      {% for field, title, desc, fmt in [
+        ('precision','Precision@' ~ k,'추천한 ' ~ k ~ '개 중 우수 후보의 비율','%.1f%%'),
+        ('recall','Recall@' ~ k,'전체 우수 후보 중 추천 목록에서 찾은 비율','%.1f%%'),
+        ('EF','Enrichment Factor@' ~ k,'무작위로 고를 때보다 우수 후보 비율이 몇 배 높은지','%.2f배'),
+        ('rho','Spearman ρ','전체 예측 순위와 실측 순위의 일치도. 1이면 순서가 같아요.','%.3f'),
+        ('R2','R²','평균값으로 예측할 때보다 제곱오차를 줄인 정도. 1에 가까울수록 좋아요.','%.3f'),
+        ('MAE','MAE','예측과 실측의 절대 차이 평균. pIC50 단위로 작을수록 좋아요.','%.3f'),
+        ('RMSE','RMSE','큰 오차에 더 민감한 지표. pIC50 단위로 작을수록 좋아요.','%.3f')
+      ] %}
+      <tr><th scope="row">{{title}}<small>{{desc}}</small></th>
+      {% for m in models %}<td>{{fmt|format(m[field] * (100 if field in ['precision','recall'] else 1))}}</td>{% endfor %}
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endfor %}
+  <small>Top K를 바꾸면 추천 목록의 길이만 달라져요. 전체 순위와 활성값을 평가한 지표는 그대로예요.</small>
+</section>

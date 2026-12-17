@@ -1,0 +1,11 @@
+method,seed,train,validation,scaffold,canonical,connectivity,inchikey,F,patent
+scaffold,0,521,131,0,0,0,0,0,131
+random,0,521,131,102,1,21,21,1,131
+scaffold,1,521,131,0,0,0,0,0,131
+random,1,521,131,98,0,24,24,0,131
+scaffold,2,521,131,0,0,0,0,0,131
+random,2,521,131,99,1,27,27,1,131
+scaffold,3,521,131,0,0,0,0,0,131
+random,3,521,131,112,0,18,18,0,131
+scaffold,4,521,131,0,0,0,0,0,131
+random,4,521,131,104,0,22,22,0,131

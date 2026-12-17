@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAPK Harness · KRAS G12D</title>
+<link rel="stylesheet" href="{{url_for('static',filename='glass.css')}}">
+<main>
+<header><div class="brand"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 4 30 12v13l-13 7L5 25V12Z M5 12l12 7 13-7M17 19v13"/><circle cx="17" cy="19" r="4" fill="white"/><circle cx="30" cy="12" r="3" fill="white"/></svg>MAPK Harness</div><div class="model">Model G <span>· Random Forest</span></div></header>
+<div class="hero">
+<h1>KRAS G12D 활성 예측</h1>
+<p>SMILES를 입력해 분자 구조와 예상 억제 활성을 확인하세요.</p></div>
+<form method="post">
+<div class="line"><label for="smiles">SMILES</label><small>RDKit · 4,102 features</small></div>
+<textarea id="smiles" name="smiles" maxlength="2048" rows="2" required spellcheck="false">{{ smiles }}</textarea>
+<div class="line"><div class="actions">
+{% for s in examples %}<button type="button" data-smiles="{{s}}" onclick="this.form.elements.smiles.value=this.dataset.smiles;this.form.requestSubmit()">{{ ['학습 예시','충돌 예시 325','충돌 예시 326'][loop.index0] }}</button> {% endfor %}
+</div><button type="submit">활성 예측하기 <span>→</span></button></div>
+{% if error %}<aside class="warning" role="alert">{{error}}</aside>{% endif %}
+</form>
+{% if r %}
+<div class="grid">
+<section class="structure" data-smiles="{{smiles}}">
+<div class="line"><h2><svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7zM7 9v6m5 3 5-3M12 6l5 3"/></svg>분자 구조</h2>
+<div class="switch" role="group" aria-label="분자 표시 방식">
+<button type="button" id="flat" aria-pressed="true">2D</button>
+<button type="button" id="space" aria-pressed="false">3D</button>
+</div></div>
+<img id="drawing" src="data:image/png;base64,{{image}}" alt="입력한 SMILES의 2차원 분자 구조">
+<div id="scene" hidden>
+<canvas tabindex="0" aria-label="3D 분자. 드래그 또는 방향키로 회전, 휠 또는 더하기와 빼기 키로 확대 및 축소"></canvas>
+<div class="tools">
+<button id="spin" aria-pressed="false">자동 회전</button>
+<button id="hydrogen" aria-pressed="false">수소 표시</button>
+<button id="smaller" aria-label="축소">−</button>
+<button id="larger" aria-label="확대">+</button>
+<button id="reset">초기화</button>
+</div>
+</div>
+<small id="status" role="status"></small>
+<script defer src="{{url_for('static',filename='molecule.js')}}"></script>
+</section>
+<section><h2><svg viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>예측 결과</h2>
+<div class="score"><strong>{{'%.3f'|format(r.predicted_pIC50)}}</strong> pIC50</div>
+<dl><dt>환산 IC50</dt><dd>{{'%.4g'|format(r.ic50_nM)}} nM</dd>
+<dt>학습 구조 일치</dt><dd>{{'있음' if r.in_training else '없음'}}</dd>
+<dt>최대 Tanimoto 유사도</dt><dd>{{'%.3f'|format(r.max_tanimoto)}}</dd></dl>
+{% if r.stereo_collision %}<aside class="warning">입체 구조 구분 한계가 있어요. 다른 학습 구조와 모델 입력이 같아 두 구조의 활성 차이를 예측할 수 없어요.</aside>{% elif r.in_training %}<aside>학습에 사용한 분자예요. 새 분자에 대한 검증 결과와 구분해 주세요.</aside>{% endif %}
+</section></div>
+{% endif %}
+{% include "metrics.html" %}
+<footer>v2 · 학습 1,635행 · 골격 기준 Nested CV 평균 R² 0.628 · MAE 0.575 pIC50<br>
+유사도는 학습 분자와 비교한 Morgan 반경 2 기준이며 예측 신뢰도가 아닙니다. 학습 구조와 크게 다른 분자에서는 오차가 클 수 있습니다. 연구용 추정치로 환자의 치료 반응을 나타내지 않습니다.</footer>
+</main>
+</html>

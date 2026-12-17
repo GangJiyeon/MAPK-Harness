@@ -251,3 +251,17 @@ data/raw/
 data/processed/
 *.zip
 *.tsv
+
+# Environment variables
+.env.*
+!.env.example
+
+# Machine learning artifacts
+*.joblib
+*.pkl
+*.pt
+*.pth
+*.onnx
+
+# External API response cache
+data/extcheck/*.json
