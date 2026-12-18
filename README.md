@@ -1,111 +1,42 @@
 # MAPK-Harness
 
-[개발 로드맵](docs/PROJECT_CONTEXT.md) · [의사결정 및 구현 기록](docs/DEVELOPMENT_LOG.md) · [공부 노트](study/README.md)
+> **Why do pancreatic cancer cells respond differently to KRAS G12D inhibitors, even when they carry the same mutation and receive the same drug exposure?**
 
-MAPK-Harness estimates **KRAS G12D biochemical activity** from a molecular
-SMILES string. The local Flask app reports predicted pIC50 and IC50 in nM,
-shows the closest training-set similarity and flags known input collisions.
-It also displays a 2D drawing and an interactive 3D structure.
+MAPK-Harness studies variation in drug response at two levels.
 
-## Current status
+- **Genetic variation.** How does the activity of the same compound differ across KRAS variants and wild-type KRAS?
+- **Non-genetic variation.** With KRAS genotype and drug exposure held constant, how much of the difference in ERK suppression can variation in signaling protein abundance explain?
 
-| Component | Status |
-|---|---|
-| BindingDB preparation | Reviewed v2 assay labels, biochemical training data and a separate G12D–WT selectivity table |
-| Activity prediction | Random Forest model G trained on 1,635 rows after scaffold-based evaluation |
-| Model comparison | RF and GCN evaluated on the same five outer folds for regression and ranking |
-| Local app | Flask prediction API, model comparison and RDKit molecular viewer |
-| MAPK simulation | Planned ODE, potency-to-inhibition mapping, paired virtual cells and sensitivity analysis |
-| Agent evaluation | Planned candidate search under a fixed tool budget, with baselines and fault injection |
-| Quantum chemistry | Planned molecular energy benchmark using VQE |
+The engineering question is how reliably an LLM agent can use molecular and
+simulation tools to select compounds, trace the evidence behind each choice
+and detect faulty results under a fixed evaluation budget.
 
-[Run locally](#reproduce) · [Evaluation results](#results) · [Decision log](docs/DEVELOPMENT_LOG.md)
+## Project structure
 
-### Quantum chemistry
+| Stage | Research question | Method |
+|---|---|---|
+| 1. Molecular activity | How strongly does a compound inhibit KRAS G12D in biochemical assays? | SMILES, Random Forest and graph convolutional networks |
+| 2. MAPK signaling | How does a given level of inhibition change ERK phosphorylation over time? | Ordinary differential equations (ODEs) |
+| 3. Virtual cell populations | How does the response vary among cells with different protein abundances? | Paired treated and untreated simulations |
+| 4. Sensitivity and validation | Which proteins most influence the magnitude and duration of ERK suppression? | Sensitivity analysis, conservation and numerical stability checks |
+| 5. LLM agent harness | How reliably can an agent identify selective candidates and detect tool failures? | Equal-budget search comparisons and fault injection |
 
-The planned quantum experiment compares the ground-state energy of H₂ or LiH
-from a variational quantum eigensolver (VQE) with a classical reference at the
-same geometry and basis set. The comparison targets energy error and convergence.
-It runs independently of the activity predictor and MAPK simulation.
+**Scope of the results.** The experiments below cover stage 1 and a separate
+G12D–wild-type selectivity analysis. Translating biochemical potency into MAPK
+inhibition requires assumptions about drug exposure and mechanism. No cellular
+simulation or agent evaluation results are reported here.
 
-## The question
+**Quantum chemistry** is a separate molecular-scale research question. How
+closely can a variational quantum eigensolver (VQE) reproduce a classical
+reference energy for H₂ or LiH at the same geometry and basis set?
 
-> Under the same KRAS mutation and the same drug exposure, how much heterogeneity
-> in ERK suppression comes from cell-to-cell differences in signaling protein
-> abundance, and which components contribute most?
+## Molecular activity and selectivity
 
-**Genetic axis** — The same compound can have different measured activity against
-different KRAS variants. G12D–WT selectivity is one assay-level comparison; it
-does not by itself quantify clinical toxicity.
+The local Flask app estimates G12D biochemical pIC50 from SMILES and converts
+it to IC50 in nM. It displays training-set similarity, known input collisions
+and interactive 2D and 3D molecular views.
 
-**Non-genetic axis** — Cells carrying the same mutation still respond differently.
-The planned simulation will vary protein abundance across simulated cells to examine one
-possible extrinsic source of heterogeneity. It does not assume that this source
-dominates every KRAS G12D cell line or treatment condition.
-
-Two papers ground this framing:
-- Filippi et al., *Cell Reports* (2016), PMID 27264188 — in MEK-ERK, the dominant
-  source of cell-to-cell variation in ERK phosphorylation is extrinsic, particularly
-  upstream of MEK.
-- PMC5130170 — protein-abundance differences reproduce heterogeneous EGF responses,
-  with specific proteins acting as sensitive nodes.
-
-Both carry conditions. Neither claims to explain drug response in KRAS G12D cancer
-in full, and the second uses a model with ERK–nuclear-pore regulation that the
-proposed reduced Kholodenko model does not include.
-
-## Planned architecture
-
-```
-Tools
-  molecular model      SMILES + variant     → assay-level pIC50 estimate
-  MAPK ODE             inhibition          → ERK-PP trajectory
-  cell population      protein abundances  → response distribution
-  sensitivity          simulation output   → contribution ranking
-
-Validation
-  applicability domain   max Tanimoto to training set
-  numerical stability    negative concentrations, mass conservation
-  self-consistency       CV→0 must reproduce the single-cell ODE
-  fault injection        5 fault classes, measured detection rate
-
-Harness
-  ReAct loop over three proposed tools
-  task: find compounds that inhibit G12D while sparing wild-type
-  baselines: random / potency ranking / budget-matched search
-  system under test: ReAct loop
-```
-
-The planned ODE uses a reduced Kholodenko (2000) cascade. Its species, parameters,
-feedback, and KRAS-to-RAF input mapping still need to be implemented and checked
-against a reference before biological interpretation.
-
-### Proposed tool contract
-
-```
-predict_pic50(smiles, variant) -> {
-  pic50: float | null,
-  source: "gcn" | "rf" | "lookup",
-  assay_endpoint: string | null,
-  model_or_data_version: string | null,
-  in_domain: bool,
-  error: string | null
-}
-
-simulate_population(pic50, dose_nM, n_cells, seed) -> {
-  response_rate: float,
-  auc_reduction: {mean, std, p10, p90},
-  mapping_assumptions: object,
-  converged: bool,
-  error: string | null
-}
-
-check_druglike(smiles) -> {mw, logp, qed, passes, error}
-```
-
-These proposed functions are separate from the current Flask API. The intended interface distinguishes measured lookup values, model predictions,
-and assumption-based simulation outputs. Errors are returned explicitly so the
-harness can test failure handling.
+[Evaluation results](#results) · [Run locally](#reproduce) · [Decision log](docs/DEVELOPMENT_LOG.md) · [Study notes](study/README.md)
 
 ## Data
 
@@ -195,8 +126,7 @@ See the [matched comparison](study/01-assay-review.md) for the split details.
 - Maximum Tanimoto similarity describes structural proximity. Individual
   prediction errors have yet to be calibrated against similarity.
 - Biochemical potency alone cannot establish cellular ERK suppression,
-  patient response or clinical safety. The proposed agent evaluation still
-  requires a fixed candidate pool and a separate source of reference scores.
+  patient response or clinical safety.
 
 ## Reproduce
 
@@ -266,6 +196,13 @@ python notebooks/28_rank.py
 The [external overlap audit](notebooks/22_external_overlap.py) requires a
 separate local JSON snapshot in `data/extcheck/`. It is optional for training
 and serving. See the [study index](study/README.md) for earlier experiments.
+
+## Research background
+
+Two studies motivate the question about non-genetic variation. [Filippi et al.](https://pubmed.ncbi.nlm.nih.gov/27264188/)
+examined sources of variability in MEK–ERK signaling. A [study of heterogeneous EGF responses](https://pmc.ncbi.nlm.nih.gov/articles/PMC5130170/)
+examined differences in protein abundance. Their experimental settings differ
+from KRAS G12D inhibition in pancreatic cancer.
 
 ## Citation
 
