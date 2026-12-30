@@ -3,6 +3,7 @@ import math
 
 import numpy as np
 
+from backend.bridge import upstream_drive
 from backend.ode_model import TIME, curve, simulate
 
 ASSUMPTIONS = [
@@ -44,7 +45,7 @@ def run_population(payload):
     if any(not isinstance(value, str) or len(value) > 300 for value in (label, source)):
         raise ValueError("약물명과 출처는 각각 300자 이내여야 합니다.")
 
-    drive = ic50 / (ic50 + dose)
+    drive = upstream_drive(dose, ic50)
     scales = np.random.default_rng(seed).uniform(low, high, count)
     controls, treated, cells, visual_cells = [], [], [], []
     visual_indices = np.arange(0, len(TIME), 6)

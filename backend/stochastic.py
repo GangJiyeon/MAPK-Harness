@@ -10,6 +10,7 @@ import time
 import numpy as np
 from scipy.integrate import solve_ivp
 
+from backend.bridge import upstream_drive
 from backend.ode_model import INITIAL, NAMES, rates
 from backend.population import number
 
@@ -201,7 +202,7 @@ def run_stochastic(payload):
     if not low <= scale <= high:
         raise ValueError('MEK 하한 ≤ 기준 MEK 배수 ≤ 상한이 되도록 입력해 주세요.')
     start = time.perf_counter()
-    drive = ic50 / (ic50 + dose)
+    drive = upstream_drive(dose, ic50)
     end = duration * 60
     times = np.unique(np.append(np.arange(0, end, 5.), end))
     initial = integer_initial(omega, scale)

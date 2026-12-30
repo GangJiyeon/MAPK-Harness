@@ -3,6 +3,7 @@ import json
 import secrets
 from molbind import ROOT
 from molbind.cellular import predict_cellular
+from backend import bridge as bridge_model
 from backend.stochastic import run_stochastic
 from harness.g12d_pipeline import evaluate_pipeline
 
@@ -21,12 +22,13 @@ def run_g12d(body):
     if not pred['in_domain']:raise OutsideSeries(pred)
     # Cellular endpoint potency is not a measured upstream parameter. Keep the
     # adapter explicit, fixed and server-owned; do not rename the RF endpoint.
-    bridge=dict(version='cellular-reference-bridge-1',status='assumed_not_calibrated',
-        concentration_multiplier=1.,hill_slope=1.,
+    bridge=dict(version=bridge_model.VERSION,status=bridge_model.STATUS,
+        concentration_multiplier=bridge_model.CONCENTRATION_MULTIPLIER,
+        hill_slope=bridge_model.HILL_SLOPE,
         cellular_ic50_nM=pred['cellular_ic50_nM'],
         upstream_half_inhibition_nM=pred['cellular_ic50_nM'],
         prediction_exposure_time_min=180,
-        formula='drive = 1 / (1 + (dose_nM / (concentration_multiplier * cellular_ic50_nM)) ** hill_slope)',
+        formula=bridge_model.FORMULA,
         interpretation='AGS3시간 세포 pERK IC50를 상류 반감농도와 같게 두는 기준 가정. 실험 보정값이 아님.')
     settings=dict(mek_scale=1,mek_min=.8,mek_max=1.2,omega=1,repeats=20,duration_min=120,seed=42)
     settings.update({k:v for k,v in body.items() if k not in ('smiles','dose_nM')})

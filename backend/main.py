@@ -1,5 +1,6 @@
 """Start locally with python -m backend.main."""
 import base64
+from backend.bridge import upstream_drive
 from backend.ode_model import TIME, curve
 
 from flask import Flask, jsonify, render_template, request, redirect, Response
@@ -111,8 +112,7 @@ def simulate_mapk():
     dose, ic50, scale = (body[k] for k in keys)
     if not (0 < ic50 and .5 <= scale <= 2):
         return jsonify(error="IC50은 양수, MEK는 0.5~2배 범위여야 합니다."), 400
-    # Hypothetical upstream scaling, not a calibrated KRAS response.
-    drive = ic50 / (ic50 + dose)
+    drive = upstream_drive(dose, ic50)
     try:
         control = curve(1., scale)
         treated = curve(drive, scale)
