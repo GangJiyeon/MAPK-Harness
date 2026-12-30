@@ -7,7 +7,11 @@
       {% endfor %}
     </div>
   </div>
-  <p>분자 골격을 나눠 5회 검증한 평균이에요. 매회 327개 중 실측 pIC50 상위 33위까지 동점을 포함한 33~37개를 우수 후보로 정했어요.</p>
+  {% set m = metrics[10][0] %}
+  <p>{{m.version}} · 분자 골격을 나눠 5회 검증한 평균이에요. 매회 {{m.n_min}}{% if m.n_max != m.n_min %}~{{m.n_max}}{% endif %}개 중 실측 pIC50 상위 33위까지 동점을 포함한 {{m.active_min}}{% if m.active_max != m.active_min %}~{{m.active_max}}{% endif %}개를 우수 후보로 정했어요.</p>
+  {% if m.source_r2 is not none %}
+  <aside>특허 출처를 분리한 별도 검증에서 고정 설정 RF의 평균 R²는 {{'%.3f'|format(m.source_r2)}}였어요. 새로운 출처의 화합물에는 아래 골격 분할 성능이 그대로 적용되지 않을 수 있어요.</aside>
+  {% endif %}
   {% for k, models in metrics.items() %}
   <div class="panel top{{k}}">
     <div class="highlight">RF G가 추천한 {{k}}개 중 평균 <b>{{'%.1f'|format(models[0].hits)}}개</b>가 우수 후보였어요.</div>

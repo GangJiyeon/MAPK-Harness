@@ -1,0 +1,25 @@
+<section class="sim" data-ic="{{ r.ic50_nM }}">
+  <div class="line"><h2>MAPK 신호 시뮬레이션</h2><button type="button" id="simReset">초기화</button></div>
+  <p>예측 IC50을 적용한 가상 실험 · Kholodenko 2000</p>
+  <div class="simControls">
+    <label>약물 농도 <output id="doseLabel"></output>
+      <input type="range" id="dose" min="0" max="100" value="50" step="1">
+      <small>0 ~ IC50의 10배</small>
+    </label>
+    <label>MEK 총농도 <output id="mekLabel"></output>
+      <input type="range" id="mek" min="50" max="200" value="100" step="5">
+      <small>기준 300 nM · 두 조건에 동일 적용</small>
+    </label>
+  </div>
+  <div class="simLegend"><span>무처리</span><span>약물 처리 가정</span></div>
+  <div id="plotArea">
+    <svg id="erkPlot" role="img" aria-label="120분간 무처리와 처리 조건의 ERK-PP 농도 비교"></svg>
+    <div class="simStats"><div>처리군 최대 ERK-PP<b id="simPeak"></b></div><div>최대 시점<b id="simTime"></b></div><div>누적 활성 감소율<b id="simAuc"></b></div></div>
+  </div>
+  <small id="simStatus" role="status"></small>
+  <details><summary>계산 가정과 해석 범위</summary>
+  원본 모형의 상위 단백질은 Mos입니다. 약물 농도 C에 따라 Mos 활성화 속도에 IC50 / (IC50 + C)를 곱했습니다.
+  생화학 IC50을 세포 내 억제 농도로 가정한 예시로, 실제 KRAS 억제율이나 환자 반응을 예측하지 않습니다.
+  누적 활성 감소율은 120분간 ERK-PP 곡선 아래 면적의 무처리 대비 감소 비율입니다. 음수는 누적 활성 증가를 뜻합니다.</details>
+</section>
+<script defer src="{{url_for('static',filename='simulation.js')}}"></script>

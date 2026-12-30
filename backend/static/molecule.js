@@ -1,8 +1,10 @@
 (() => {
-  const el = id => document.getElementById(id);
+  const bounded = document.getElementById('ssaForm')?.dataset.mode === 'g12d';
+  const el = id => document.getElementById(bounded && id === 'drawing' ? 'g12dStructure' : id);
   const canvas = document.querySelector('#scene canvas'), ctx = canvas.getContext('2d');
   const colors = {C:'#44536b', N:'#3265ed', O:'#ec4551', S:'#eeb627', F:'#4cbb93',
     Cl:'#2da151', Br:'#a33c2b', I:'#884ec1', H:'#d2dae7', P:'#eb892d'};
+  let modelRevision=0;
   let mol, points, scale, zoom = 1, hydrogens = false, rotating = false, drag, frame;
   const pressed = (id, state) => el(id).setAttribute('aria-pressed', String(state));
   function rotate(yaw, pitch) {
@@ -78,6 +80,7 @@
   el('space').onclick=async()=>{
     pressed('flat',false);pressed('space',true);
     if(!mol){
+      const submittedRevision=modelRevision;
       el('status').textContent='3D 좌표 계산 중…';
       el('space').disabled=true;
       try{
@@ -85,12 +88,13 @@
           body:JSON.stringify({smiles:document.querySelector('.structure').dataset.smiles})});
         const data=await response.json();
         if(!response.ok) throw new Error(data.error);
+        if(submittedRevision!==modelRevision)return;
         mol=data;
         hydrogens=mol.elements.filter(s=>s!=='H').length<6;
         pressed('hydrogen',hydrogens);
       } catch(error){
         el('flat').click();el('status').textContent=error.message || '3D 생성 실패';return;
-      } finally {el('space').disabled=false;}
+      } finally {if(submittedRevision===modelRevision)el('space').disabled=false;}
     }
     if(el('space').getAttribute('aria-pressed')!=='true')return;
     el('scene').hidden=false;el('drawing').hidden=true;
@@ -126,5 +130,8 @@
     e.preventDefault();draw();
   };
   new ResizeObserver(()=>{if(mol && !el('scene').hidden)draw();}).observe(canvas);
-  el('space').click();
+  if (bounded) {
+    window.MapkMoleculeView = {ready(smiles) {modelRevision++;stop();mol=undefined;points=undefined;el('space').disabled=!smiles;document.querySelector('.structure').dataset.smiles=smiles;el('flat').click();}, draw};
+    window.MapkMolecular = {draw};
+  } else el('space').click();
 })();

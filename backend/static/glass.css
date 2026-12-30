@@ -74,3 +74,21 @@ form .line{flex-wrap:wrap}.actions{gap:5px}button{font-size:12px;padding:7px 9px
 #scene canvas:active{cursor:grabbing}
 .tools{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
 #status:not(:empty){text-align:center;margin-top:9px;line-height:1.45}
+
+.sim{margin-top:22px}
+.sim p,.sim small,.sim details,.simStats,.simLegend{font-size:13px;color:var(--muted)}
+.sim p{margin:2px 0 18px}
+.simControls,.simStats{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.simControls label{font-size:14px;font-weight:600}
+.simControls output{float:right;color:var(--blue);font-variant-numeric:tabular-nums}
+.simControls input{display:block;width:100%;margin:12px 0 5px;accent-color:var(--blue)}
+.simControls small{font-weight:400}
+.simLegend{display:flex;gap:18px;justify-content:flex-end;margin-top:16px}
+.simLegend span:before{content:"";display:inline-block;width:22px;border-top:2px dashed #77879f;vertical-align:middle;margin-right:6px}
+.simLegend span+span:before{border-top:3px solid #355bd9}
+#erkPlot{display:block;width:100%;height:270px}
+.simStats{grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;background:#edf3ff99;padding:14px 3px;border-radius:16px}
+.simStats b{display:block;color:var(--ink);font-size:18px}
+#simStatus{display:block;margin:12px 0}
+.sim summary{cursor:pointer;color:var(--blue)}
+@media(max-width:650px){.simControls{grid-template-columns:1fr;gap:14px}.simStats b{font-size:14px}.simStats{font-size:11px}#erkPlot{height:225px}}

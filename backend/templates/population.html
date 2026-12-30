@@ -1,0 +1,66 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MAPK Harness · 집단 탐색</title>
+<link rel="stylesheet" href="{{url_for('static',filename='glass.css')}}"><link rel="stylesheet" href="{{url_for('static',filename='population.css')}}"><link rel="stylesheet" href="{{url_for('static',filename='stochastic.css')}}"><link rel="stylesheet" href="{{url_for('static',filename='workspace.css')}}">
+<script defer src="{{url_for('static',filename='population-scene.js')}}"></script><script defer src="{{url_for('static',filename='population.js')}}"></script>
+{% if request.args.get('embed') == '1' %}<script defer src="{{url_for('static',filename='tool-bridge.js')}}"></script>{% endif %}</head><body class="{% if request.args.get('embed') == '1' %}embedded-tool{% endif %}"><main class="lab-main population-page">{% set active_page = 'population' %}{% include 'workspace-header.html' %}
+<div class="lab-intro"><div><span class="eyebrow">VIRTUAL POPULATION · MEK VARIATION</span><h1>같은 조건을 적용하고, 세포별 차이를 살펴보세요.</h1></div><span class="assumption-badge">MEK 양 차이 · ODE 탐색</span></div>
+<div class="lab-workspace"><section id="populationObservation" class="observation"><div class="observation-heading"><div><span class="eyebrow">OBSERVATION</span><h2 id="populationViewTitle">가상 세포 집단</h2></div><span id="populationState" class="state-pill" role="status">계산 대기</span></div><div class="view-tabs" role="group" aria-label="집단 관찰 대상"><button type="button" data-pop-view="population" aria-pressed="true">세포 집단 <small>ERK 활성</small></button><button type="button" data-pop-view="inside" aria-pressed="false">세포 내부 <small>선택한 세포</small></button></div>
+<div id="populationEmpty" class="workspace-empty"><span class="empty-kicker">READY TO EXPLORE</span><h3>가상 집단의 조건을 정해 주세요.</h3><p>활성값·농도와 MEK 범위·세포 수를 설정한 뒤 적용하면 집단과 내부 신호를 볼 수 있습니다.</p><small>세포 위치·모양은 설명용이며 실제 배양 영상이 아닙니다.</small></div>
+<div id="results" hidden><span id="visualTime" class="journey-badge">0분</span>
+<div class="scene-toolbar">
+<button id="playScene" type="button" aria-pressed="false">재생</button>
+<label>시간 <input id="sceneTime" type="range" min="0" max="240" value="0" step="1"></label>
+<label>관찰 조건 <select id="sceneCondition"><option value="treated">약물 처리 가정</option><option value="control">무처리</option></select></label>
+<label>신호맵의 세포 <select id="sceneCell"></select></label>
+<button id="resetScene" type="button">시점 초기화</button>
+</div>
+<div class="visual-grid population-views">
+<div id="populationGroupView"><canvas id="cellScene" tabindex="0" role="img" aria-label="가상 세포의 3D 배치. 드래그 또는 방향키로 회전하고 휠이나 더하기 빼기 키로 확대합니다. 색은 ERK 활성 비율을 나타냅니다."></canvas>
+<p id="webglStatus" class="muted">드래그로 회전 · 휠로 확대</p>
+<div class="activity-key"><span>ERK-PP 0%</span><i></i><span>100%</span></div></div>
+<div id="populationInsideView" hidden><canvas id="signalMap" role="img" aria-label="선택한 가상 세포의 Mos MEK ERK 활성 신호맵"></canvas><p id="selectedCellSummary"></p></div>
+</div>
+<p class="muted">3D 색과 맵은 같은 ODE 상태에서 계산됩니다. 색 변화는 ERK 활성 변화입니다. 세포 사멸·증식의 계산은 현재 포함하지 않습니다. 화면 재생은 30초 간격, 요약 지표 계산은 5초 간격입니다.</p>
+</div><div class="observation-footer"><span class="scene-indicator" aria-hidden="true"></span><p>동일 집단의 무처리·투여 가정을 비교합니다. 색은 ERK 신호이며 사멸·증식 예측은 포함하지 않습니다.</p></div></section>
+<aside class="control-panel" aria-label="집단 탐색 설정"><div class="control-panel-heading"><span class="eyebrow">POPULATION SETUP</span><h2>집단 탐색</h2><p>약물 조건 → 단백질 양 → 적용 → 비교</p></div><form id="populationForm">
+<div class="control-step"><div class="step-heading"><span class="step-number">01</span><h2>약물 조건</h2></div>
+<div class="fields"><label>IC50 (nM)<input name="ic50_nM" type="number" min="0.000000000001" max="1000000000000" step="any" value="10" required></label><label>약물 농도 (nM)<input name="dose_nM" type="number" min="0" max="1000000000000" step="any" value="10" required></label></div><details class="input-metadata"><summary>약물명·출처·단일 조건</summary><div class="fields"><label>약물명 또는 시나리오명<input name="label" maxlength="300" value="가상 약물 A"></label><label>활성값 종류<select name="activity_kind"><option value="assumed">가정한 IC50</option><option value="binding">결합 실험 IC50 · 사용자 제공</option><option value="cellular">세포 실험 IC50 · 사용자 제공</option></select></label><label>단일 조건 MEK 배수<input name="mek_scale" type="number" min="0.5" max="2" step="any" value="1" required><small>1배 = 총 300 nM</small></label><label>활성값 출처<input name="source" maxlength="300" placeholder="논문·표 번호 또는 가정 근거"></label></div></details>
+</div><div class="control-step"><div class="step-heading"><span class="step-number">02</span><h2>집단 구성</h2></div>
+<p class="muted">세포별 MEK 배수를 하한과 상한 사이의 균등분포에서 추출합니다. 기본 범위와 분포는 탐색용 가정입니다.</p>
+<div class="fields">
+<label>MEK 배수 하한<input name="mek_min" type="number" min="0.5" max="2" step="any" value="0.8" required></label>
+<label>MEK 배수 상한<input name="mek_max" type="number" min="0.5" max="2" step="any" value="1.2" required></label>
+<label>가상 세포 수<input name="cells" type="number" min="1" max="100" step="1" value="30" required></label>
+<label>난수 시드<input name="seed" type="number" min="0" max="4294967295" step="1" value="42" required><small>같은 입력과 시드로 같은 집단 생성</small></label>
+</div>
+</div><div class="control-step run-step"><div class="step-heading"><span class="step-number">03</span><h2>적용하고 관찰</h2></div><div class="line run-line"><span id="runStatus" role="status" aria-live="polite">입력 후 실행하세요.</span><button id="runButton" type="submit">집단 계산 적용하기 →</button></div>
+</div></form><div class="control-step"><div class="step-heading"><span class="step-number">04</span><h2>반응 분포 확인</h2></div><p id="populationQuickSummary" class="step-description">계산 후 세포별 누적 활성 감소율을 요약합니다.</p><button type="button" id="populationOpenReport" disabled>수치·분포 자세히 보기 ↓</button></div>{% if request.args.get('embed') == '1' %}<div class="control-step bridge-return"><p class="step-description">같은 실험의 조건을 검토한 뒤 본 실험에 적용할 수 있습니다. 상세 집단은 ODE만 계산하며 본 실험의 Gillespie 반복과 구분됩니다.</p><button type="button" id="usePopulationInputs">조건을 본 실험으로 가져오기 →</button></div>{% endif %}<details class="scope control-scope" open><summary>실험의 가정과 한계</summary><p>MEK 양을 가정한 균등분포에서 추출한 ODE 집단입니다. 반응의 우연성은 이 화면에 포함하지 않습니다. 약물별 보정·실험 검증은 미완료입니다.</p></details></aside></div>
+<details id="populationReport" class="workspace-report" hidden><summary><span>집단 계산 결과 자세히 보기</span><small>그래프 · 세포별 수치 · 출처·가정</small></summary><div class="report-content"><section>
+<div class="line"><h2 id="resultTitle">시뮬레이션 결과</h2><button id="downloadResult" type="button">결과 JSON 저장</button></div>
+<p id="inputSummary" class="muted"></p>
+<div class="legend"><span class="control">무처리</span><span class="treated">약물 처리 가정</span></div>
+<details id="numericCharts"><summary>수치 그래프와 세포별 계산값</summary>
+<h3>단일 조건의 ERK-PP</h3>
+<canvas id="singleChart" role="img" aria-label="단일 조건 무처리와 약물 처리의 ERK-PP 시간 곡선"></canvas>
+<p id="singleSummary"></p>
+<h3>집단의 ERK-PP 분포</h3>
+<canvas id="populationChart" role="img" aria-label="가상 세포 집단의 시간별 ERK-PP 중앙값과 10~90백분위 범위"></canvas>
+<p class="muted">선은 세포 간 중앙값, 음영은 10~90백분위 범위입니다. 모형의 예측 불확실성이나 신뢰구간을 뜻하지 않습니다.</p>
+<h3>세포별 누적 활성 감소율</h3>
+<canvas id="responseChart" role="img" aria-label="MEK 총량과 가상 세포별 누적 ERK-PP 활성 감소율의 관계"></canvas>
+<p id="populationSummary"></p>
+<p class="muted">각 세포를 동일 MEK 총량의 무처리 조건과 짝지어 120분 AUC를 비교합니다. 음수는 누적 활성 증가를 뜻합니다.</p>
+<details><summary>세포별 계산값</summary><div class="table-scroll"><table><thead><tr><th>세포</th><th>MEK 총량 (nM)</th><th>처리 최대 ERK-PP (nM)</th><th>AUC 감소율 (%)</th></tr></thead><tbody id="cellRows"></tbody></table></div></details></details>
+</section>
+<section class="evidence"><h2>검증 상태와 가정</h2>
+<h3>수치 구현 검증</h3><p>기준 모형의 COPASI 비교 기록과 보존량 테스트 확보. 각 실행에서 적분 성공·유한값·농도·총량 보존 검사 수행.</p><p id="numericalStatus"></p>
+<h3>생물학적 검증</h3><p>약물별 KRAS 억제와 인간 췌장암 반응에 대한 매개변수 보정·실험 검증 전. 활성값 출처는 사용자 제공 정보입니다.</p>
+<details><summary>공개 KRAS 약물 실험과 대조한 결과</summary>
+<p>MRTX1133·RMC-7977의 2·4·24·48시간 pERK 블롯에서 약물별 회복 차이가 관찰됩니다. 현재 모형은 동일 활성값·농도에서 동일 결과를 냅니다.</p>
+<p>별도 고정 조건 점검에서 RMC-7977 AsPC-1 4시간, 4.115 nM의 관측 pERK는 대조군 대비 42.74%, 모형 비율은 170.69%였습니다. 같은 관측 곡선에서 얻은 EC50 3.257 nM을 유효 IC50로 가정한 진단입니다. 단위 대응과 진동 위상의 영향이 남아 있습니다.</p>
+<p><a href="https://www.nature.com/articles/s41586-024-07205-6">실험 원문과 공개 Source Data</a></p>
+</details>
+<h3>이번 계산의 가정</h3><ul id="assumptionList"></ul>
+<p class="muted">기준 모형 — Kholodenko 2000 · BIOMD0000000010. 단위 nM, 시간 초.</p>
+</section>
+</div></details>
+<footer class="lab-footer"><span>MAPK Harness · 가상 집단 조건 탐색</span><span>MEK 총량 차이 · 실제 약효 검증 미완료</span></footer></main></body></html>

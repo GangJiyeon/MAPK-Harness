@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAPK Harness · 약물 입력부터 반응 차이까지</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='glass.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='population.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='stochastic.css') }}">
+<script defer src="{{ url_for('static', filename='population-scene.js') }}"></script>
+<script defer src="{{ url_for('static', filename='drug-journey.js') }}"></script>
+<script defer src="{{ url_for('static', filename='workspace.js') }}"></script>
+<script defer src="{{ url_for('static', filename='mek-followup.js') }}"></script>
+<script defer src="{{ url_for('static', filename='stochastic.js') }}"></script>
+<script defer src="{{ url_for('static', filename='g12d-series.js') }}"></script>
+<script defer src="{{ url_for('static', filename='molecule.js') }}"></script>
+
+
+<link rel="stylesheet" href="{{ url_for('static', filename='workspace.css') }}">
+</head><body><main class="lab-main">
+{% set active_page = 'stochastic' %}{% include 'workspace-header.html' %}
+<div class="lab-intro"><div><span class="eyebrow">G12D · STRUCTURE → RF → SIGNAL</span><h1>G12D 화합물의 신호 반응 비교</h1></div><span class="assumption-badge">가정 기반 시뮬레이션</span></div>
+<div class="lab-workspace">
+<section id="observation" class="observation" aria-label="시뮬레이션 관찰 화면">
+<div class="observation-heading"><div><span class="eyebrow">OBSERVATION</span><h2 id="workspaceTitle">세포 집단의 반응</h2></div><span id="workspaceState" class="state-pill" role="status">계산 대기</span></div>
+<div class="observation-navigation"><button id="workspaceBackToPopulation" type="button" hidden>← 집단으로 돌아가기</button><p id="workspaceViewHint">계산 후 세포를 선택해 보세요.</p></div>
+<div class="observation-meta"><span id="workspaceSelection">G12D 한정 화학 계열 · 구조 입력 전</span><span>가정·계산 결과를 구분하여 표시</span></div>
+<div id="workspaceEmpty" class="workspace-empty"><svg class="waiting-network" viewBox="0 0 520 260" aria-hidden="true"><defs><radialGradient id="waitingCell"><stop stop-color="#fff"/><stop offset="1" stop-color="#dbe6fc" stop-opacity=".45"/></radialGradient></defs><path d="M140 140L238 76L353 130L286 204L140 140M238 76L286 204" fill="none" stroke="#cedcf5" stroke-width="1.5" stroke-dasharray="4 7"/><g fill="url(#waitingCell)" stroke="#fff" stroke-width="2"><circle cx="140" cy="140" r="38"/><circle cx="238" cy="76" r="47"/><circle cx="353" cy="130" r="42"/><circle cx="286" cy="204" r="31"/></g><g fill="#c5d6f2"><circle cx="140" cy="140" r="8"/><circle cx="238" cy="76" r="10"/><circle cx="353" cy="130" r="9"/><circle cx="286" cy="204" r="7"/></g></svg><span class="empty-kicker">READY TO EXPLORE</span><h3 id="workspaceEmptyTitle">첫 번째 실험을 준비해 볼까요?</h3><p id="workspaceEmptyText">오른쪽에서 약물과 투여 조건을 선택한 뒤<br>계산을 적용하면 이곳에서 변화를 관찰할 수 있습니다.</p><small>대기 화면의 도형은 계산 결과가 아닙니다.</small></div>
+<section id="molecularCase" class="molecular-case structure" data-smiles="" hidden><h3>현재 입력한 G12D 화합물</h3><p class="muted">입력 분자의 구조 보기입니다. 생성한 3D 배치는 결합 자세·전자 밀도·VQE 결과가 아닙니다.</p><div class="line"><button id="flat" type="button" aria-pressed="true">2D</button><button id="space" type="button" aria-pressed="false" disabled>3D 생성</button></div><img id="g12dStructure" alt="입력 분자 구조" style="width:100%;max-height:390px;object-fit:contain"><div id="scene" hidden><canvas tabindex="0" aria-label="입력 화합물의 생성된 3D 구조"></canvas><div class="tools"><button id="spin" type="button">자동 회전</button><button id="hydrogen" type="button">수소</button><button id="smaller" type="button">−</button><button id="larger" type="button">+</button><button id="reset" type="button">초기화</button></div></div><p id="status" role="status"></p><p id="g12dStructureNote" class="muted">기본 계산을 실행하면 실제 입력 구조를 표시합니다.</p><details><summary>대표 분자·양자 계산 상세</summary><p>공개 KRAS G12D–MRTX1133 구조 7RPZ가 같은 골격에 해당함을 확인했습니다. G12D에서 확인한 계산만 이 영역에 연결합니다. MRTX1133–Asp12 접촉에서 잘라낸18원자 근사로 고전·VQE 실행을 확인했습니다. 현재 입력 분자 전체의 전자 계산은 아닙니다.</p><p>CAS(4전자,4궤도) · 압축 논리6큐비트 · 이상적 상태벡터 VQE 3시드와 Qiskit 회로 교차 확인. 같은 활성공간의 고전 에너지 {{'%.9f'|format(quantum.calculation.results[1].classical_energy_hartree)}} Hartree와 오차10⁻⁸ Hartree 미만.</p><p>고정된 잘린 구조·가정한 양성자화·환경 생략의 실행 가능성 시험입니다. 활성공간 충분성·결합력·약효·양자 이점을 입증하지 않으며 RF·신호 입력으로 환산하지 않습니다.</p><a href="https://www.rcsb.org/structure/7RPZ" target="_blank" rel="noopener">G12D 공개 결합 구조 · 7RPZ</a></details></section>
+<div id="ssaResults" hidden><div class="line result-heading"><span id="journeyDrug" class="journey-badge"></span><span class="live-key">ERK 신호 활성</span></div><div id="workspacePopulation" class="result-scene"><div class="scene-caption"><span>순간 ERK 활성 비교 · ODE</span><small>같은 MEK 수준 · 같은 시각</small></div><div class="journey-groups"><figure><figcaption><b>약물 없음</b><small>상류 자극 유지 · 같은 시각의 대조 조건</small></figcaption><div class="cell-pick-scene"><canvas id="journeyBefore" tabindex="0" role="img" aria-label="약물은 없고 상류 자극은 유지한 가상 집단의 순간 ERK 활성"></canvas><svg class="cell-selection-overlay" aria-hidden="true"></svg></div></figure><div class="dose-arrow" aria-hidden="true">→<small>약물 투여 가정</small></div><figure><figcaption><b>약물 억제 가정</b><small>같은 집단 · 같은 단백질 총량</small></figcaption><div class="cell-pick-scene"><canvas id="journeyAfter" tabindex="0" role="img" aria-label="약물 투여를 가정한 가상 세포 집단의 ERK 활성"></canvas><svg class="cell-selection-overlay" aria-hidden="true"></svg></div></figure></div>
+<p id="baselineInterpretation" class="inline-note">약물 없는 대조군에도 상류 자극이 유지되며, 원본 모형의 피드백으로 신호가 진동합니다.</p><div class="activity-key" aria-label="ERK-PP / 총 ERK · 0에서 100퍼센트 공통 색상"><span>0% · 낮음</span><i></i><span>100% · 높음</span></div><p class="scene-reading">색 = ERK-PP / 총 ERK · 세포 수·크기·위치는 고정 · 재생은 계산 시각 이동</p><p id="journeyActivity" class="scene-activity"></p><p id="journeySceneScope" class="muted"></p><p id="populationSelectionHint" class="cell-pick-hint">세포를 클릭하면 내부 신호를 봅니다. 번호는 같은 가상 세포, 테두리는 선택 표시입니다.</p><p id="webglStatus" class="muted">드래그로 회전 · 휠로 확대 · 양쪽의 위치와 시점은 동일합니다.</p>
+
+</div><div id="workspaceInside" class="result-scene" hidden>
+<header class="selected-cell-heading"><span class="selected-cell-symbol" aria-hidden="true"></span><div><span class="eyebrow">SELECTED VIRTUAL CELL</span><h3 id="selectedCellTitle" tabindex="-1">선택한 세포의 내부 신호</h3><p id="selectedCellContext"></p></div></header>
+<div class="selected-erk-comparison" aria-label="선택 시각의 ERK 활성 비교">
+<article><small>약물 없음</small><strong id="selectedControlErk">—</strong><div class="selected-activity-track"><i id="selectedControlBar"></i></div><span id="selectedControlAmount"></span></article>
+<article><small>약물 투여 가정</small><strong id="selectedTreatedErk">—</strong><div class="selected-activity-track"><i id="selectedTreatedBar"></i></div><span id="selectedTreatedAmount"></span></article>
+</div>
+<p id="selectedCellDelta" class="selected-cell-delta" aria-live="polite"></p><p class="muted selected-cell-key">ERK 총량 대비 활성 분율 · 선택한 시각의 값이며 구간 누적 감소율과 다릅니다.</p>
+<div class="journey-toolbar"><label>관찰할 세포 <select id="journeyCell"></select></label><span id="journeyCellNote" class="muted"></span></div>
+<div class="inside-pair"><div><h3>약물 없음 · 상류 자극 유지</h3><svg viewBox="0 0 360 220" role="img" aria-label="약물은 없고 상류 자극은 유지한 선택 세포의 순간 MAPK 신호"><ellipse cx="180" cy="108" rx="169" ry="96" class="cell-outline"/><path d="M101 93H153M207 93H259" class="inside-link"/><circle id="beforeMos" cx="75" cy="93" r="27"/><circle id="beforeMek" cx="180" cy="93" r="27"/><circle id="beforeErk" cx="285" cy="93" r="27"/><text id="beforeMosValue" x="75" y="98"></text><text id="beforeMekValue" x="180" y="98"></text><text id="beforeErkValue" x="285" y="98"></text><text x="75" y="143">Mos-P</text><text x="180" y="143">MEK-PP</text><text x="285" y="143">ERK-PP</text><text x="180" y="183" class="inside-caption">각 단백질 총량 대비 활성 분율</text></svg></div><div><h3>약물 억제 가정</h3><svg viewBox="0 0 360 220" role="img" aria-label="선택 세포의 약물 투여를 가정한 MAPK 신호"><ellipse cx="180" cy="108" rx="169" ry="96" class="cell-outline"/><path d="M101 93H153M207 93H259" class="inside-link"/><circle id="afterMos" cx="75" cy="93" r="27"/><circle id="afterMek" cx="180" cy="93" r="27"/><circle id="afterErk" cx="285" cy="93" r="27"/><text id="afterMosValue" x="75" y="98"></text><text id="afterMekValue" x="180" y="98"></text><text id="afterErkValue" x="285" y="98"></text><text x="75" y="143">Mos-P</text><text x="180" y="143">MEK-PP</text><text x="285" y="143">ERK-PP</text><text x="180" y="183" class="inside-caption">각 단백질 총량 대비 활성 분율</text></svg></div></div>
+<p id="journeyExplanation" class="result-lead"></p><p class="muted">집단과 내부 맵은 같은 ODE 상태를 표시합니다. 실제 세포 내부 사진이나 분자의 공간 배치는 아닙니다. 반응의 우연성은 아래 Gillespie 비교에서 별도로 확인합니다.</p>
+</div><div class="journey-toolbar playback-toolbar"><button id="journeyPlay" type="button" aria-pressed="false">변화 재생</button><label>시간 <input id="journeyTime" type="range" min="0" max="1" value="0"></label><span id="journeyTimeLabel">0분</span><button id="journeyReset" type="button">계산 시작으로</button></div></div>
+
+<section id="mekComparison" class="mek-comparison" hidden aria-labelledby="mekComparisonTitle">
+<span class="eyebrow">FOLLOW-UP EXPERIMENT</span><h3 id="mekComparisonTitle">MEK 양을 같게 맞춘 뒤의 반응</h3>
+<p id="mekConclusion" class="result-lead"></p>
+<div class="mek-result-grid"><article><small>기존 · MEK 양이 다른 ODE 집단</small><b id="mekBeforeSd">—</b><span>감소율 표준편차 · %p</span></article><article><small>추가 · MEK 양이 같은 ODE 집단</small><b id="mekFixedSd">—</b><span>감소율 표준편차 · %p</span></article><article><small>추가 · MEK 양이 같은 Gillespie 반복</small><b id="mekNoiseSd">—</b><span>감소율 표준편차 · %p</span></article></div>
+<p id="mekVisualNote" class="inline-note">위 집단·내부 맵은 MEK를 고정한 ODE 결과입니다. 아래 점 하나는 같은 초기 조건에서 계산한 Gillespie 반복 하나이며, 실제 세포의 측정값이 아닙니다.</p>
+<svg id="mekSamplePlot" viewBox="0 0 600 92" role="img" aria-label="MEK 양을 고정한 Gillespie 반복별 누적 활성 감소율"></svg><p id="mekSampleRange" class="muted"></p>
+<p class="inline-note">두 가지 분리 실험의 비교입니다. MEK 차이가 있는 확률 집단과 없는 확률 집단의 분산 분해가 아니며, 원인 기여율이나 실제 암세포 반응을 뜻하지 않습니다. 기존 Gillespie도 MEK가 고정돼 있어 같은 시드의 반복 결과는 동일합니다.</p>
+<details><summary>실행 근거와 하네스 검사</summary><p id="mekAudit"></p><ul id="mekAuditChecks"></ul><button id="mekDownload" type="button">비교 보고서 JSON 저장</button></details>
+</section>
+<div class="observation-footer"><span class="scene-indicator" aria-hidden="true"></span><p id="workspaceExplanation">색은 신호 활성입니다. 세포 사멸이나 치료 효과를 예측하지 않습니다.</p></div>
+</section>
+<aside class="control-panel" aria-label="단계별 실험 설정"><div class="control-panel-heading"><span class="eyebrow">EXPERIMENT SETUP</span><h2>나의 실험</h2><p>선택하고, 적용하고, 비교하기</p></div>
+<form id="ssaForm" data-mode="g12d">
+<section class="control-step">
+<div class="step-heading"><span class="step-number">01</span><h2>화합물과 농도 입력</h2></div>
+<p class="step-description">G12D 동일 계열의 AGS 3시간 pERK IC50 예측</p>
+<label>화합물 예시<select id="g12dExample">{% for example in series.examples %}<option value="{{example.smiles}}">{{example.label}}</option>{% endfor %}</select></label>
+<label>분자 구조 (SMILES)<textarea id="g12dSmiles" name="smiles" rows="3" maxlength="2048" required spellcheck="false">{{series.examples[0].smiles}}</textarea></label><button id="workspaceInspectMolecule" class="structure-detail-action" type="button" disabled>입력 분자 구조 자세히 ↗</button>
+<div id="stage-inputs"><label>약물 농도 (nM)<input name="dose_nM" type="number" min="0" max="1000000000000" step="any" value="10" required></label></div>
+<details class="input-metadata"><summary>예측 범위·평가 보기</summary><p>KRAS G12D · AGS 세포 · 3시간 pERK/GAPDH · US11453683 / 10844_2 · 같은 골격84개. 생화학 결합 IC50와 다른 종점입니다.</p><p>동일 계열5분할·5시드 반복 평가 평균 R² {{'%.3f'|format(series.metadata.repeated_split_summary.direct_cellular_rf.r2.mean)}} · MAE {{'%.3f'|format(series.metadata.repeated_split_summary.direct_cellular_rf.mae.mean)}} pIC50 · Spearman {{'%.3f'|format(series.metadata.repeated_split_summary.direct_cellular_rf.spearman.mean)}}. 반복 자료가 겹치며 새 골격·특허 검증 결과가 아닙니다.</p><p>학습 예시에는 해당 분자를 제외한 교차검증 예측을 사용합니다. 다른 지원 구조에는 전체84개 학습 모델을 사용합니다. 범위 적합 판정은 정확도 보증이 아닙니다.</p></details>
+<input name="ic50_nM" type="hidden" value="10"><input name="label" type="hidden" value="G12D · AGS3시간 세포 pERK RF"><input name="source" type="hidden" value="RF 세포 pERK → 상류 억제 기준 가정"><input name="activity_kind" type="hidden" value="assumed">
+</section>
+<section class="control-step run-step">
+<div class="step-heading"><span class="step-number">02</span><h2>시뮬레이션 적용</h2></div>
+<p id="referenceBridgeAssumption" class="inline-note"><b>기준 연결 가정: 농도 배율 1 · 기울기 1.</b> 세포 IC50를 상류 반감농도와 같게 둡니다. 실험으로 보정된 값이 아닙니다.</p>
+<p class="step-description">기본120분 계산 · RF의 3시간 실험 종점과 구분</p>
+<details class="advanced-settings"><summary>모형 조건과 계산 설정 조정</summary><p class="muted">MEK 양 차이와 반응 잡음을 분리해서 봅니다. 기본 분포·시스템 크기는 계산 실험용 가정입니다.</p><div class="fields">
+<label>MEK 총량 배수<input name="mek_scale" type="number" min="0.5" max="2" step="any" value="1" required><small>모든 반복에 동일한 값 적용 · 1배 = 300 nM</small></label>
+<label>MEK 비교 범위 하한<input name="mek_min" type="number" min="0.5" max="2" step="any" value="0.8" required><small>기준 MEK 배수는 하한과 상한 사이에 있어야 합니다.</small></label>
+<label>MEK 비교 범위 상한<input name="mek_max" type="number" min="0.5" max="2" step="any" value="1.2" required><small>이 구간의 8개 수준에서 ODE 비교</small></label>
+<label>시스템 크기 Ω (nM당 분자 수)<select name="omega"><option value="0.1">0.1 · 작은 계</option><option value="1" selected>1 · 기준 계산 시나리오</option><option value="10">10 · 큰 계</option></select><small>실험용 선택값 · 실제 세포 크기 추정 아님. 클수록 같은 농도에서 분자 수와 계산량 증가.</small></label>
+<label>독립 반복 수<input name="repeats" type="number" min="2" max="50" value="20" required><small>각 반복의 초기 조건은 동일</small></label>
+<label>관찰 시간 (분)<input name="duration_min" type="number" min="5" max="120" step="any" value="120" required></label>
+<label>난수 시드<input name="seed" type="number" min="0" max="4294967295" value="42" required><small>같은 입력과 시드에서 같은 확률 궤적 재현</small></label>
+</div></details>
+
+<div class="line run-line"><span id="ssaStatus" role="status" aria-live="polite">조건을 확인하고 계산을 적용해 주세요.</span><button id="ssaRun" type="submit">계산 적용하기 →</button></div>
+</section></form>
+<section class="control-step response-step">
+<div class="step-heading"><span class="step-number">03</span><h2>결과 확인</h2></div>
+<div id="g12dPrediction" class="evidence-flow" hidden aria-label="RF 예측과 연결 가정">
+<article class="evidence-card evidence-rf"><span class="evidence-label">RF 예측 · 계열 내 추정</span><p id="g12dPredictionValue" class="prediction-brief"></p><small>AGS 세포 · 3시간 pERK IC50<br>아래 누적 신호 결과와 다른 측정량</small></article>
+<article class="evidence-card evidence-assumption"><span class="evidence-label">연결 가정 · 실험 미보정</span><p id="g12dDriveValue"></p><small>drive = 1 / (1 + 농도 / 예측 IC50)<br>배율 1 · 기울기 1로 둔 상류 입력</small></article>
+</div>
+<div id="workspaceMetrics" class="workspace-metrics" hidden>
+<article class="primary-result"><small class="evidence-label">시뮬레이션 결과 · 가정에 조건부</small><b id="workspaceReduction">—</b><span id="workspaceReductionCaption"></span><span>누적 신호의 변화 · 세포 사멸률 아님</span></article>
+<div><small>MEK 양만 다르게</small><b id="workspaceProtein">—</b><span>감소율 표준편차 · %p</span></div><div><small>MEK 고정 · 확률 반복</small><b id="workspaceReaction">—</b><span>감소율 표준편차 · %p</span></div>
+</div>
+<p id="workspaceSummary" class="step-description">계산 후 누적 신호 변화와 두 조건의 반응 차이를 확인합니다.</p>
+<div class="step-actions"><button id="workspaceInspectCell" type="button" disabled>선택 세포 내부 보기 ↗</button><button id="workspaceOpenReport" type="button" disabled>상세 보고서 ↓</button></div>
+<div id="mekFollowupEntry" class="followup-entry" hidden><button id="mekOpenPanel" type="button" aria-controls="mekFollowupPanel" aria-expanded="false" disabled>MEK 양을 같게 비교하기 ＋</button></div>
+</section>
+<section id="mekFollowupPanel" class="control-step followup-step" aria-labelledby="mekFollowupTitle" hidden>
+<span class="eyebrow">OPTIONAL COMPARISON</span><h2 id="mekFollowupTitle">추가 비교 실험</h2>
+<p class="step-description">현재 조건을 유지하고 MEK 양 차이만 없애는 비교입니다.</p>
+<label for="mekQuestion">추가 실험 요청<textarea id="mekQuestion" maxlength="500" rows="3">MEK 양 차이를 없애도 반응이 달라지는가?</textarea></label>
+<button id="mekAsk" type="button" disabled>Gemini로 실험 계획 정리</button>
+<p class="muted">요청 시 API 1회 · 계산은 코드로 수행 · 자동 재시도 없음</p>
+<p id="mekFollowupStatus" role="status" aria-live="polite">먼저 기본 계산을 적용해 주세요.</p>
+<div id="mekPlan" hidden><h3>적용할 비교 조건</h3><p id="mekPlanChanges"></p><p id="mekPlanPreserved" class="muted"></p><p class="inline-note">적용 후 왼쪽은 MEK 고정 조건으로 전환됩니다.</p><button id="mekApply" type="button">이 조건으로 비교 실행</button></div>
+</section>
+<details class="scope control-scope"><summary>이 실험의 가정과 해석 범위</summary><p>RF는 세포 pERK IC50를 예측하지만, 상류 억제로의 환산은 배율1·기울기1의 기준 가정입니다. 시스템 크기도 가정입니다. 실제 KRAS 약물·암세포 반응에 대한 검증은 아직 없습니다. 약물 없는 상태에도 상류 자극을 유지하며 신호가 지속 진동합니다. 진동을 임의로 없애거나 마지막 시점의 값으로 실측 세포 IC50를 보정하지 않습니다. 분자 전자 에너지를 IC50이나 신호 입력으로 환산하지 않습니다.</p></details>
+</aside></div>
+<details id="ssaReport" class="workspace-report" hidden><summary><span>실험 결과 자세히 보기</span><small>예측 근거 · 하네스 · 시간 곡선 · 계산 한계</small></summary><div class="report-content"><section><details><summary>입력값이 계산으로 이어지는 과정</summary><div class="line"><h2>입력한 조건과 계산</h2><button id="ssaDownload" type="button">결과 JSON 저장</button></div>
+<p id="g12dQuickSummary" class="inline-note" hidden></p>
+<p id="g12dPredictionScope" class="muted"></p><p id="g12dBridgeSummary" class="inline-note"></p>
+<details><summary>실행 검증 · 하네스</summary><p id="g12dPipelineChecks" class="muted"></p><p>입력 전달과 가정 표시의 검사이며 실제 약효의 정확성 검증은 아닙니다.</p></details>
+<p id="ssaRunNarrative" class="result-lead"></p><div class="calculation-route"><div><b>약물 조건</b><p id="ssaDrugStep"></p></div><span aria-hidden="true">→</span><div><b>상류 입력</b><p id="ssaDriveStep"></p><small>가정한 환산식</small></div><span aria-hidden="true">→</span><div><b>MAPK 반응</b><p id="ssaCalculationStep"></p></div></div>
+<p class="muted" id="ssaInputSummary"></p>
+<p class="inline-note">예를 들어 입력 단계의 50% 억제가 최종 ERK 반응의 50% 감소를 뜻하지는 않습니다. 중간 반응과 피드백을 거쳐 계산합니다.</p>
+</details></section>
+<section class="comparison-section"><details><summary>모형 안의 반응 차이 비교 · ODE와 Gillespie</summary><h2>두 분리 실험의 반응 차이 비교</h2>
+<p class="section-intro">지표는 관찰 시간 동안의 <b>누적 ERK 활성 감소율</b>입니다. 같은 MEK 양·같은 초기값·같은 관찰 구간의 약물 없는 ODE를 기준으로 계산합니다. 대조군의 상류 자극은 유지됩니다.</p>
+<div class="variation-grid"><article><span class="factor-label">조건을 다르게</span><h3>MEK 양 차이</h3><p>반응은 ODE로 계산하고 MEK 양만 바꿉니다.</p><b class="variation-value" id="ssaProteinSd"></b><small>감소율의 표준편차 · %p</small><div class="variation-track"><i id="ssaProteinBar"></i></div><p class="muted" id="ssaProteinDetail"></p></article><article><span class="factor-label">조건은 같게</span><h3>반응의 우연성</h3><p>MEK 양을 고정하고 Gillespie를 반복합니다.</p><b class="variation-value" id="ssaReactionSd"></b><small>감소율의 표준편차 · %p</small><div class="variation-track"><i id="ssaReactionBar"></i></div><p class="muted" id="ssaReactionDetail"></p></article></div>
+<div class="reading-guide"><h3>이 결과를 읽는 방법</h3><p id="endpointInterpretation">색과 내부 맵은 선택한 시각의 순간 활성입니다. 감소율은 관찰 구간 전체의 누적 활성(AUC) 비교이며, 마지막 시점의 pERK나 실험에서 측정한 3시간 pERK IC50와 다릅니다.</p><p id="ssaInterpretation" aria-live="polite"></p><p>표준편차는 결과가 흩어진 정도입니다. 클수록 같은 지표의 차이가 큽니다. 두 분리 실험의 비교이며, 원인의 기여도를 합계 100%로 나눈 값이 아닙니다.</p></div>
+<div class="limit-callout"><b>이 모형에서의 결과입니다.</b><p>시스템 크기나 MEK 범위를 바꾸면 비교도 달라집니다. MEK 외의 단백질·약물 노출·세포 환경은 이번 비교에 포함하지 않습니다. 실제 암세포에서 어느 원인이 더 중요한지는 아직 판단할 수 없습니다.</p></div>
+<p id="ssaZeroDoseNote" class="inline-note" hidden>농도가 0이므로 약물 억제는 없습니다. 그래도 확률 계산과 고정 ODE 기준의 차이 때문에 감소율이 0이 아닐 수 있습니다. 이를 약효로 해석하면 안 됩니다.</p>
+<details><summary>누적 활성 감소율은 무엇인가요?</summary><p class="muted">ERK-PP의 양을 시간에 따라 합한 AUC를 사용합니다. 감소율 = 1 − 처리 AUC / 같은 MEK의 무처리 ODE AUC. 양수는 기준보다 누적 활성이 적고, 음수는 더 많다는 뜻입니다. 세포 사멸률이나 치료 성공률이 아닙니다. 분모는 같은 관찰 구간에서 적분한 약물 없는 ODE AUC의 고정 수치입니다. 대조군의 시간 곡선이 평평하다는 뜻은 아닙니다. 처리군의 반응 잡음만 반영하며, 관찰 시간과 시작 위상에 따라 값이 달라질 수 있습니다.</p></details>
+</details></section>
+<section><details><summary>Gillespie 반복 하나의 신호 확인</summary><h2>시간에 따라 신호는 어떻게 달라지나요?</h2><p class="section-intro">반복과 시간을 선택하면 그 계산의 실제 활성 상태를 볼 수 있습니다.</p>
+<div class="scene-toolbar"><label>반복 <select id="ssaRepeat"></select></label><label>시간 <input id="ssaTime" type="range" min="0" max="1" value="0"></label><span id="ssaTimeLabel"></span></div>
+<svg id="ssaNetwork" viewBox="0 0 720 170" role="img" aria-label="선택한 반복과 시간의 Mos MEK ERK 활성 분율">
+<path d="M155 70H280M395 70H520" stroke="#c1d0eb" stroke-width="4"/><path d="m270 63 10 7-10 7m240-14 10 7-10 7" fill="none" stroke="#8ca5ce" stroke-width="3"/>
+<g><circle id="ssaMos" cx="100" cy="70" r="48"/><text x="100" y="68">Mos-P</text><text id="ssaMosValue" x="100" y="90"></text></g>
+<g><circle id="ssaMek" cx="340" cy="70" r="48"/><text x="340" y="68">MEK-PP</text><text id="ssaMekValue" x="340" y="90"></text></g>
+<g><circle id="ssaErk" cx="580" cy="70" r="48"/><text x="580" y="68">ERK-PP</text><text id="ssaErkValue" x="580" y="90"></text></g>
+<text x="340" y="153" class="network-note">색상 = 각 단백질군 총량 대비 활성 분율 · 설명용 배치</text>
+</svg>
+<p class="muted">선택한 반복의 실제 계산 상태를 표시합니다. 화살표는 경로 요약이며 결합 속도·공간 배치·세포 생존을 나타내지 않습니다.</p>
+</details></section>
+<section><details id="ssaNumericCharts"><summary>시간 곡선과 반복별 수치 자세히 보기</summary><h2>ERK 반응 비교</h2>
+<div class="ssaLegend"><span class="ode">ODE</span><span class="ssa">Gillespie 평균 · 10~90백분위</span><span class="selected">선택한 반복</span></div>
+<canvas id="ssaChart" role="img" aria-label="같은 초기 조건의 ODE와 Gillespie 반복 평균 및 분포"></canvas>
+<p class="muted">연한 선은 각 반복, 음영은 반복 간 분포입니다. 평균의 신뢰구간이 아닙니다. 확률 곡선은 5초 관측값의 계단 표현이며 전체 사건은 JSON에 포함하지 않습니다.</p>
+<div class="ssaStats" id="ssaStats"></div>
+<h3>반복별 누적 활성</h3><canvas id="ssaAucChart" role="img" aria-label="반복별 ERK 누적 활성과 ODE 기준"></canvas>
+<p class="muted">같은 5초 관측 격자의 사다리꼴 AUC 비교입니다. JSON에는 사건 사이 구간을 정확하게 합산한 Gillespie AUC도 별도로 저장됩니다. MCSE는 반복 수에 따른 평균 추정 오차이며 생물학적 불확실성과 구분됩니다.</p>
+</details></section>
+<section class="evidence"><h2>계산 조건과 한계</h2><p id="ssaChecks"></p><ul id="ssaAssumptions"></ul>
+<details><summary>초기 분자 수와 정수화 확인</summary><div class="table-scroll"><table><thead><tr><th>상태</th><th>요청 농도 (nM)</th><th>정수 분자 수</th><th>실제 비교 농도 (nM)</th></tr></thead><tbody id="ssaInitialRows"></tbody></table></div><p class="muted">각 단백질군의 반올림 총량을 보존하도록 배분합니다. ODE도 정수화 후의 실제 농도에서 시작합니다.</p></details>
+<p class="muted">기준 시나리오 Ω=1·20회·120분은 탐색·처리량 확인용 선택이며 생물학적 최적값이 아닙니다. 요청당 최대 200만 사건, 초과 시 부분 결과 없이 실패 처리합니다. 실행 환경에 따라 처리 시간 차이가 있습니다.</p>
+</section></div></details>
+<footer class="lab-footer"><span>MAPK Harness · 분자에서 신호, 반응 차이까지</span><span>탐색용 모형 · 실제 약효 검증 미완료</span></footer>
+</main></body></html>
