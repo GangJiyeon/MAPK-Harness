@@ -265,3 +265,9 @@ data/processed/
 
 # External API response cache
 data/extcheck/*.json
+
+# Generated agent evaluation traces (local only)
+data/harness/
+
+# Local quantum-chemistry checkpoints and integral caches
+data/quantum/
