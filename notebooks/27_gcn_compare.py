@@ -12,7 +12,6 @@ from sklearn.model_selection import GroupKFold
 from importlib import import_module
 descriptors = import_module("18_features").descriptors
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / 'data/processed/v2'
 EPOCHS = 50
 
 
@@ -51,13 +50,14 @@ def metrics(y,p):
     return dict(R2=r2_score(y,p), MAE=np.abs(y-p).mean(), RMSE=np.sqrt(np.mean((y-p)**2)))
 
 
-def main():
+def main(version='v2'):
+    DATA = ROOT/'data/processed'/version
+    prefix = '08' if version == 'v3' else '02'
     torch.set_num_threads(3)
     torch.use_deterministic_algorithms(True)
     df = pd.read_csv(DATA/'dataset_biochem.csv')
-    rf = pd.read_csv(DATA/'g_nested_oof.csv')
     y = df.pIC50.to_numpy()
-    assert np.array_equal(rf.row,df.index) and np.allclose(y,rf.actual)
+    folds = np.zeros(len(y), dtype=int)
     m = df['Ligand SMILES'].map(Chem.MolFromSmiles)
     props = torch.tensor(np.stack(m.map(descriptors)),dtype=torch.float32)
     gs = list(m.map(graph))
@@ -102,7 +102,7 @@ def main():
     rows, curves = [], []
     oof = np.full(len(y),np.nan)
     for fold,(tr,te) in enumerate(GroupKFold(5).split(X,groups=groups),1):
-        assert np.array_equal(np.flatnonzero(rf.fold==fold),te)
+        folds[te] = fold
         scores = []
         for j,(u,v) in enumerate(GroupKFold(3).split(tr,groups=groups[tr]),1):
             scores.append(fit(tr[u],tr[v],EPOCHS,fold*100+j,True))
@@ -111,18 +111,43 @@ def main():
         epochs = int(np.argmax(avg))+1
         curves.extend(dict(fold=fold,epoch=k+1,inner_R2=s) for k,s in enumerate(avg))
         oof[te] = fit(tr,te,epochs,fold,False)
-        for name,p in [('RF G',rf.predicted.to_numpy()[te]),('GCN',oof[te])]:
-            rows.append(dict(fold=fold,model=name,n=len(te),epochs=epochs if name=='GCN' else None,
-                             **metrics(y[te],p)))
+        rows.append(dict(fold=fold,model='GCN',n=len(te),epochs=epochs,**metrics(y[te],oof[te])))
         print(rows[-1])
     assert np.isfinite(oof).all()
-    result = pd.DataFrame(rows)
-    result.to_csv(ROOT/'study/02-compare.csv',index=False)
-    pd.DataFrame(curves).to_csv(ROOT/'study/02-inner.csv',index=False)
-    rf.assign(gcn=oof).to_csv(DATA/'gcn_comparison_oof.csv',index=False)
-    print(result.groupby('model')[['R2','MAE','RMSE']].agg(['mean','std']))
+    pd.DataFrame(curves).to_csv(ROOT/f'study/{prefix}-inner.csv',index=False)
+    pd.DataFrame(dict(row=df.index,fold=folds,actual=y,gcn=oof)).to_csv(
+        DATA/'gcn_oof.csv',index=False)
+    pd.DataFrame(rows).to_csv(DATA/'gcn_outer.csv',index=False)
+    if (DATA/'g_nested_oof.csv').exists():
+        compare(version)
     print('pooled',metrics(y,oof))
 
 
+def compare(version):
+    data = ROOT/'data/processed'/version
+    prefix = '08' if version == 'v3' else '02'
+    rf = pd.read_csv(data/'g_nested_oof.csv')
+    gcn = pd.read_csv(data/'gcn_oof.csv')
+    for k in ('row','fold','actual'):
+        np.testing.assert_array_equal(rf[k],gcn[k])
+    epochs = pd.read_csv(data/'gcn_outer.csv').set_index('fold').epochs
+    both = rf.assign(gcn=gcn.gcn)
+    rows = []
+    for fold,group in both.groupby('fold'):
+        for name,col in [('RF G','predicted'),('GCN','gcn')]:
+            rows.append(dict(fold=fold,model=name,n=len(group),
+                             epochs=epochs[fold] if name=='GCN' else None,
+                             **metrics(group.actual.to_numpy(),group[col].to_numpy())))
+    result = pd.DataFrame(rows)
+    result.to_csv(ROOT/f'study/{prefix}-compare.csv',index=False)
+    both.to_csv(data/'gcn_comparison_oof.csv',index=False)
+    print(result.groupby('model')[['R2','MAE','RMSE']].mean())
+
+
 if __name__ == '__main__':
-    main()
+    import argparse
+    cli = argparse.ArgumentParser()
+    cli.add_argument("--version",choices=["v2","v3"],default="v2")
+    cli.add_argument("--compare-only",action="store_true")
+    args = cli.parse_args()
+    (compare if args.compare_only else main)(args.version)

@@ -15,18 +15,24 @@ def metrics(y, p):
     return dict(R2=r2_score(y, p), MAE=np.mean(abs(y-p)), RMSE=np.sqrt(np.mean((y-p)**2)))
 
 
-def main():
-    d = pd.read_csv('data/processed/v2/dataset_biochem.csv')
+def main(version='v2'):
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    data = root/'data/processed'/version
+    prefix = '08' if version == 'v3' else '01'
+    n, scaffolds = {'v2': (1635,583), 'v3': (1659,584)}[version]
+    d = pd.read_csv(data/'dataset_biochem.csv')
     mols = d['Ligand SMILES'].map(g.f.Chem.MolFromSmiles)
     X = np.hstack([np.stack(mols.map(fn)) for fn in
                    (g.f.r2.GetFingerprintAsNumPy, g.stereo5, g.f.descriptors)]).astype(np.float32)
     y = d.pIC50.to_numpy()
     groups = d.scaffold.to_numpy()
-    assert X.shape == (1635,4102) and np.isfinite(X).all() and np.isfinite(y).all()
-    assert d.scaffold.nunique() == 583 and d.scaffold.notna().all()
+    assert X.shape == (n,4102) and np.isfinite(X).all() and np.isfinite(y).all()
+    assert d.scaffold.nunique() == scaffolds and d.scaffold.notna().all()
     codes = pd.factorize(pd.Series(list(map(bytes, X))))[0]
     structures = mols.map(g.f.Chem.MolToSmiles)
     collisions = structures.groupby(codes).transform('nunique').to_numpy() > 1
+    print('structures, inputs, collision rows',structures.nunique(),len(set(codes)),collisions.sum())
     assert collisions.sum() == 8 and len(set(codes[collisions])) == 4
 
     def splits(ids, k):
@@ -71,11 +77,14 @@ def main():
     print(results[['R2','MAE','RMSE']].agg(['mean','std']))
     print('pooled',metrics(y,oof),'excluding pairs (diagnostic)',metrics(y[~collisions],oof[~collisions]))
     print('pairs SSE share',np.sum((y[collisions]-oof[collisions])**2)/np.sum((y-oof)**2))
-    results.to_csv('study/01-g-outer.csv',index=False)
-    pd.DataFrame(inner).to_csv('study/01-g-inner.csv',index=False)
+    results.to_csv(root/f'study/{prefix}-g-outer.csv',index=False)
+    pd.DataFrame(inner).to_csv(root/f'study/{prefix}-g-inner.csv',index=False)
     pd.DataFrame(dict(row=d.index,fold=fold,collision=collisions,actual=y,predicted=oof)).to_csv(
-        'data/processed/v2/g_nested_oof.csv',index=False)
+        data/'g_nested_oof.csv',index=False)
 
 
 if __name__=='__main__':
-    main()
+    import argparse
+    cli = argparse.ArgumentParser()
+    cli.add_argument("--version", choices=["v2","v3"], default="v2")
+    main(cli.parse_args().version)
