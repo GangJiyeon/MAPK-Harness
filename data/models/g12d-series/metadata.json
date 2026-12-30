@@ -1,0 +1,70 @@
+{
+  "target": "KRAS G12D",
+  "patent": "US11453683",
+  "assay": "10844_2",
+  "endpoint": "biochemical_binding_IC50",
+  "rows": 100,
+  "selection": "Largest Murcko-scaffold group by count within the largest audited binding assay, before activity evaluation.",
+  "excluded_known_racemate": 1,
+  "source_sha256": "bbb941c847868b1ddcc1d815b3d10255aa164eea3d6e2bd3dcbc0bfdbd066ac0",
+  "evaluation": {
+    "protocol": "5-fold shuffled within-assay, within-one-scaffold CV; identical feature vectors excluded across train/test; fixed seed42 and RF settings.",
+    "n": 100,
+    "r2": 0.46650332185556087,
+    "mae": 0.48115715548427174,
+    "baseline_mae": 0.7828045336888714,
+    "spearman": 0.7199596844098294,
+    "folds": [
+      {
+        "fold": 1,
+        "n": 20,
+        "train": 80,
+        "r2": 0.447945579758676,
+        "mae": 0.4702627626162078,
+        "baseline_mae": 0.7319147253671364
+      },
+      {
+        "fold": 2,
+        "n": 20,
+        "train": 80,
+        "r2": 0.5864926343116192,
+        "mae": 0.397551738396994,
+        "baseline_mae": 0.6531382977422979
+      },
+      {
+        "fold": 3,
+        "n": 20,
+        "train": 80,
+        "r2": 0.4361262584100484,
+        "mae": 0.5271629197774852,
+        "baseline_mae": 0.9166908851607793
+      },
+      {
+        "fold": 4,
+        "n": 20,
+        "train": 80,
+        "r2": 0.3396202277320878,
+        "mae": 0.5728000127042243,
+        "baseline_mae": 0.8412530180465968
+      },
+      {
+        "fold": 5,
+        "n": 20,
+        "train": 80,
+        "r2": 0.5871311414562355,
+        "mae": 0.43800834392644755,
+        "baseline_mae": 0.7710257421275467
+      }
+    ],
+    "domain_test_coverage": 0.94,
+    "accepted_mae": 0.4790839973225923,
+    "limitations": [
+      "Not scaffold-held-out or patent-held-out evaluation.",
+      "Domain filters are not calibrated per-compound confidence.",
+      "Selection and evaluation reuse previously studied data; no independent external validation.",
+      "Known samples use held-out predictions in the UI; unknown supported structures use the full-series model.",
+      "Biochemical binding IC50 is not cellular pERK IC50.",
+      "Only the confirmed racemate has been excluded; full structure/stereochemical sample audit remains incomplete."
+    ]
+  }
+}

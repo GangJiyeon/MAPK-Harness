@@ -1,0 +1,169 @@
+{
+  "target": "KRAS G12D",
+  "endpoint": "cellular_pERK_IC50",
+  "cell_line": "AGS",
+  "exposure_time_min": 180,
+  "assay": "10844_2",
+  "patent": "US11453683",
+  "rows": 84,
+  "width": 4102,
+  "status": "candidate_not_connected_to_ode",
+  "parent_model_sha256": "ca42ca09a9b6e90da3c79a8ed94241ed3c81561a04ebae9167c60813a60298af",
+  "source_sha256": {
+    "binding": "bbb941c847868b1ddcc1d815b3d10255aa164eea3d6e2bd3dcbc0bfdbd066ac0",
+    "cellular": "011340c09222126c139c60fa0ba92192bec3dd192e53827ba7cada5675807b9b"
+  },
+  "selection": "84 exact canonical structure pairs within the existing selected100-compound binding series. No new scaffold or target.",
+  "fixed_rf_params": {
+    "n_estimators": 300,
+    "max_features": 0.1,
+    "min_samples_leaf": 1,
+    "random_state": 42
+  },
+  "random_split_seeds": [
+    42,
+    7,
+    19,
+    31,
+    73
+  ],
+  "primary_evaluation": {
+    "protocol": "random_seed_42",
+    "method": "direct_cellular_rf",
+    "n": 84,
+    "r2": 0.6939188673597022,
+    "mae": 0.4954064808317328,
+    "spearman": 0.7636466723124694,
+    "domain_coverage": 0.9285714285714286,
+    "accepted_mae": 0.49164270016936473
+  },
+  "repeated_split_summary": {
+    "binding_rf_train_linear": {
+      "r2": {
+        "mean": 0.6569959701767321,
+        "minimum": 0.6418732654408672,
+        "maximum": 0.6763378452568163
+      },
+      "mae": {
+        "mean": 0.5292586667947328,
+        "minimum": 0.5080990344013284,
+        "maximum": 0.5520636847826316
+      },
+      "spearman": {
+        "mean": 0.7943687069490617,
+        "minimum": 0.7844223166158859,
+        "maximum": 0.8041551288709341
+      },
+      "domain_coverage": {
+        "mean": 0.9404761904761905,
+        "minimum": 0.9166666666666666,
+        "maximum": 0.9523809523809523
+      }
+    },
+    "binding_rf_train_median": {
+      "r2": {
+        "mean": 0.5608646863118206,
+        "minimum": 0.5364758993577458,
+        "maximum": 0.5797309191074382
+      },
+      "mae": {
+        "mean": 0.5871099398216723,
+        "minimum": 0.5726762168418247,
+        "maximum": 0.6081709297123188
+      },
+      "spearman": {
+        "mean": 0.7947271171870445,
+        "minimum": 0.7857283878220948,
+        "maximum": 0.8067368975343703
+      },
+      "domain_coverage": {
+        "mean": 0.9404761904761905,
+        "minimum": 0.9166666666666666,
+        "maximum": 0.9523809523809523
+      }
+    },
+    "direct_cellular_rf": {
+      "r2": {
+        "mean": 0.7075496549691186,
+        "minimum": 0.6939188673597022,
+        "maximum": 0.7146003970056849
+      },
+      "mae": {
+        "mean": 0.4684167223192697,
+        "minimum": 0.4593476027464574,
+        "maximum": 0.4954064808317328
+      },
+      "spearman": {
+        "mean": 0.7796819868581571,
+        "minimum": 0.7636466723124694,
+        "maximum": 0.7945671487757413
+      },
+      "domain_coverage": {
+        "mean": 0.9404761904761905,
+        "minimum": 0.9166666666666666,
+        "maximum": 0.9523809523809523
+      }
+    },
+    "train_cellular_mean": {
+      "r2": {
+        "mean": -0.04023196425243665,
+        "minimum": -0.05583330423505961,
+        "maximum": -0.020870890733806435
+      },
+      "mae": {
+        "mean": 0.9559203311459086,
+        "minimum": 0.9483588267165178,
+        "maximum": 0.9658942054264623
+      },
+      "spearman": {
+        "mean": -0.2579506642208907,
+        "minimum": -0.30695176340724484,
+        "maximum": -0.20867470753414497
+      },
+      "domain_coverage": {
+        "mean": 0.9404761904761905,
+        "minimum": 0.9166666666666666,
+        "maximum": 0.9523809523809523
+      }
+    }
+  },
+  "neighbor_clusters": {
+    "algorithm": "Butina",
+    "distance_threshold": 0.2,
+    "similarity": "chiral Morgan radius2",
+    "count": 23,
+    "sizes": [
+      21,
+      16,
+      7,
+      5,
+      5,
+      3,
+      3,
+      3,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "limitations": [
+    "Only AGS3h reported4PL pERK IC50; no time curves, raw dose curves, slope or Emax.",
+    "Repeated CV trials overlap; min/max are split sensitivity, not independent validation or confidence intervals.",
+    "One scaffold/assay and reused exploratory data; no new-scaffold/patent/external validation.",
+    "Butina clusters are a stress test, not a guarantee that every across-cluster pair has similarity<0.8.",
+    "Direct cellular IC50 must not be substituted into the upstream ODE inhibition formula.",
+    "Domain envelope is an engineering boundary, not calibrated error confidence."
+  ]
+}

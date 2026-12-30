@@ -2,6 +2,7 @@
 from functools import lru_cache
 from hashlib import sha256
 from pathlib import Path
+import os
 
 import joblib
 import numpy as np
@@ -10,7 +11,10 @@ from rdkit.Chem import Descriptors, Lipinski, rdMolDescriptors
 from rdkit.Chem.rdFingerprintGenerator import GetMorganGenerator
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL = ROOT / 'data/processed/v2/model_g.joblib'
+VERSION = os.getenv('MAPK_DATA_VERSION', 'v3')
+if VERSION not in ('v2','v3'):
+    raise ValueError("MAPK_DATA_VERSION must be v2 or v3")
+MODEL = ROOT / 'data/processed' / VERSION / 'model_g.joblib'
 BASE = GetMorganGenerator(radius=2, fpSize=2048, includeChirality=True)
 ON = GetMorganGenerator(radius=5, includeChirality=True)
 OFF = GetMorganGenerator(radius=5, includeChirality=False)
@@ -46,6 +50,8 @@ def key(x):
 @lru_cache(maxsize=1)
 def load():
     bundle = joblib.load(MODEL)
+    if bundle['metadata'].get('version', 'v2') != VERSION:
+        raise ValueError('Data and model version mismatch')
     bundle['fps'] = [DataStructs.CreateFromBinaryText(b) for b in bundle['fps']]
     return bundle
 
@@ -60,4 +66,4 @@ def predict(smiles):
     value = float(data['rf'].predict(x[None, :])[0])
     return dict(predicted_pIC50=value, ic50_nM=10**(9-value), canonical_smiles=canonical,
                 max_tanimoto=similarity, in_training=canonical in data['known'],
-                stereo_collision=bool(matches - {canonical}), model="G")
+                stereo_collision=bool(matches - {canonical}), model="G", data_version=VERSION)
