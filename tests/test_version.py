@@ -4,8 +4,10 @@ from hashlib import sha256
 from backend.main import app
 from backend.metrics import comparison
 from molbind import VERSION, MODEL, load
+from tests.artifacts import requires_pooled_model
 
 
+@requires_pooled_model
 class TestVersion(unittest.TestCase):
     def test_artifact_matches_training_data(self):
         info = load()['metadata']

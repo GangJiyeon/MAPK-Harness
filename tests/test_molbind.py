@@ -2,8 +2,10 @@ import unittest
 import pandas as pd
 from backend.main import app
 from molbind import ROOT, predict, load
+from tests.artifacts import requires_pooled_model
 
 
+@requires_pooled_model
 class TestG(unittest.TestCase):
     def test_smiles(self):
         self.assertEqual(predict('CCO'), predict('OCC'))
