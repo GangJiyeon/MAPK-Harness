@@ -2,86 +2,93 @@
 
 [한국어](README.md) · **English**
 
-A workspace for asking why cells sharing a KRAS G12D mutation respond differently to the same drug
-concentration. It is **not an experimentally validated efficacy predictor**: it is a tool that states
-its assumptions and runs controlled comparisons inside them. A restricted random forest estimates
-cellular potency, one explicitly uncalibrated adapter turns that into an upstream inhibition, and a
-published MAPK ODE plus a Gillespie simulation produce the response and its spread. Every result is
-conditional on that adapter. Running successfully does not establish that a compound causes the
-simulated response.
+A tool for comparing, by computation, why cells carrying the same KRAS G12D mutation respond
+differently to the same drug concentration. Enter a SMILES string and a dose, and it runs
+cellular-activity RF → bridge → MAPK ODE and Gillespie SSA to give an ERK response and the
+cell-to-cell spread around it.
 
-<img src="docs/architecture.en.svg" alt="SMILES and dose feed a cellular random forest, pass through an uncalibrated bridge into a MAPK ODE and a Gillespie SSA, and produce an AUC reduction and its spread. Three validation layers sit underneath." width="100%">
+*The dose-response data needed to calibrate the bridge was not available. Rather than fitting a
+multiplier, the bridge is declared uncalibrated and only a range is reported, from a sensitivity grid.*
 
-## What is and is not established
-
-Four different grades of evidence sit in this repository. They do not add up to end-to-end
-pharmacological validity, and the table is the honest summary of the whole project.
-
-| Grade | Covers | Does not cover |
-|---|---|---|
-| **Implemented** | Input → calculation → visualisation, restricted RF, stochastic repeats, follow-up comparison, error blocking and reporting | Anything about real cells |
-| **Numerically checked** | Agreement with the original SBML, independent integration, mass balance, integer counts, reproducibility, input/output contracts | That the model is the right model |
-| **Statistically evaluated, within series** | Cross-validation inside one assay and one scaffold | External validation, new scaffolds, new cell lines, patients |
-| **Unvalidated** | RF → upstream inhibition mapping, real single-cell distributions, molecule counts, microscopic noise, drug time response, cell death | — |
-
-Out of scope by construction: cell death, tumour shrinkage, patient response, efficacy gains from
-quantum computation, and any split of variability into causal shares.
+<img src="docs/architecture.svg" alt="A SMILES string and a dose enter the cellular RF, pass through an uncalibrated bridge into the MAPK ODE and Gillespie SSA, and produce an AUC drop and cell-to-cell spread. Three layers of checking sit below." width="100%">
 
 ## Results
 
-| Measurement | Value | Scope |
-|---|---|---|
-| Cellular RF (5 shuffled 5-fold seeds) | R² **0.708** · MAE **0.468** pIC50 · Spearman **0.780** | 84 compounds, one assay and scaffold |
-| Same, neighbour-cluster holdout (Butina, 23 clusters) | R² **0.647** · MAE **0.539** | Stress test, still within the series |
-| Baseline: training-set mean | R² **−0.040** · MAE 0.956 | — |
-| ODE vs original SBML/COPASI | max difference **9.8e-7 nM** | All states |
-| Harness `adaptive_rules` / `fixed_workflow` | **8/8** and **4/8** tasks · fault detection 100% / 50% · leakage 0% / 50% | Offline, synthetic workflow tasks |
-| Tests | **108** (78 Python · 30 frontend) | Run in CI on every push |
+**Model performance** — random 5-fold × 5 seeds, averaged
 
-RF scores are within-series cross-validation on reused exploratory data; repeated trials overlap, so
-the spread is split sensitivity, not a confidence interval. The offline harness baselines are not
-LLM agents. The live Gemini fault evaluation never finished: one task completed, two were cut off by
-provider 503s and API budget, so there is no LLM success rate to quote.
+| Path | R² | MAE (pIC50) | Spearman |
+|---|---:|---:|---:|
+| **Direct cellular pERK RF** | **0.708** | **0.468** | 0.780 |
+| Binding RF → linear conversion | 0.657 | 0.529 | 0.794 |
+| Binding RF → median-ratio conversion | 0.561 | 0.587 | 0.795 |
+| Training-set mean | −0.040 | 0.956 | — |
+
+Near-analogue holdout (Butina, 23 clusters, GroupKFold): R² **0.647** · MAE **0.539**
+
+The direct RF leads the conversion paths mainly because stereochemistry gets its own channel.
+In the earlier model, four of seven pairs sharing a fingerprint stayed identical out to radius 10,
+and Examples 325 and 326 had measured IC50 values 24.75-fold apart with the same prediction.
+More bits did not fix it, so 2,048 stereo-only features were split into a separate channel.
+
+**System checks**
+
+| Item | Value |
+|---|---|
+| ODE vs the original SBML/COPASI | max difference across all states **9.8e-7 nM** |
+| Harness `adaptive_rules` | **8/8** passed · fault detection 100% · leakage 0% |
+| Baseline `fixed_workflow` | 4/8 passed · detection 50% · leakage 50% |
+
+Both policies are rule-based, not LLM-driven. The real Gemini fault evaluation was **not finished** —
+provider 503s and the API budget stopped it, so there is no success rate to quote.
 
 ## How it is checked
 
-1. **Numerical, during computation** — success, finiteness, nonnegativity and conservation of the
-   Mos, MEK and ERK totals on every integration; integer nonnegative counts and per-reaction
-   substrates on every SSA repeat. A failure discards the result: no partial results, no fallbacks.
-2. **Contract, on hand-off** — 12 checks assert that the served prediction is the one that reached
-   the simulator: target, endpoint, assay context, declared provenance, the RF value used to
-   `rel_tol=1e-12`, the requested dose, the bridge constants, and `drive` recomputed independently.
-   The follow-up comparison adds 11 more, which **recompute the reported mean, SD and percentiles
-   from the raw samples** rather than trusting the summary.
-3. **Tests** — ODE against the published model, SSA invariants, rejection paths, and frontend state
-   handling such as a late response never overwriting edited input.
+1. **During computation** — every integration and SSA repeat is checked for finiteness,
+   non-negativity, group-total conservation, and integer counts. If any check fails the result is
+   discarded. **No partial results, no silent fallbacks.**
+2. **At handover** — 12 contract checks confirm that the predicted value is the value the simulator
+   received (`rel_tol=1e-12`, `drive` recomputed independently). The follow-up comparison adds 11
+   more, which **recompute reported summaries from the raw samples** instead of trusting them.
+3. **Tests** — 108 (Python 78 · frontend 30) run in CI on every push.
 
-The contract checks deliberately hard-code the bridge constants instead of importing them, so that
-changing the adapter makes them fail rather than silently agree.
+The allowed field set on input has no IC50, so a client cannot inject an activity value, and
+molecules outside the applicability domain get a refusal instead of a number. The contract checks
+**hard-code the bridge constants as literals** so that changing the bridge makes them fail rather
+than pass quietly.
 
-## The unresolved part: the bridge
+## Evidence grades
 
-The adapter equates a measured cellular IC50 with the model's upstream half-inhibition
-concentration. It has never been calibrated. The RF endpoint is a 3-hour AGS pERK IC50 from a
-four-parameter fit; the default run summarises a 120-minute ERK AUC. **These are not the same
-quantity**, and without the fitted top and bottom the midpoint cannot be read as 50% of untreated
-signal. Replacing measured IC50 with held-out RF predictions at 1,000 nM moved the AUC reduction by
-a median of **3.06 percentage points and a maximum of 97.72**. At equal relative concentration, two
-different drugs give the same `drive` and the same result: mechanism, uptake, delay and maximum
-effect are not separated.
+Four kinds of evidence sit here, and adding them up does not produce pharmacological validity.
+The distinction is not only in the docs — it comes out in the API response fields: `status`,
+`scope`, `limitations[]`, `biological_validation`.
 
-What was tried, and why the current state was adopted instead:
+| Grade | Covers | Does not cover |
+|---|---|---|
+| Implemented | input→computation→visualisation, restricted RF, stochastic repeats, error blocking | anything about real cells |
+| Numerically matched | published model, invariants, reproducibility | that this is the right model |
+| Within-series statistics | cross-validation inside one assay and one scaffold | external validation, new scaffolds, cell lines, patients |
+| Unvalidated | RF→upstream inhibition mapping, real single-cell distributions, cell death | — |
+
+Out of scope: tumour shrinkage, patient response, any drug-efficacy gain from quantum computation,
+and splitting variability into its causes.
+
+## Limits
+
+The bridge treats a measured cellular IC50 as the model's upstream half-maximal concentration.
+
+- **Different quantities** — the RF endpoint is a 3-hour AGS pERK IC50; the default run summarises a 120-minute ERK AUC
+- **Error amplification** — at 1,000 nM, substituting held-out RF predictions for measured IC50 shifts the AUC drop by a median of 3.06 pp and up to 97.72 pp
+- **Drugs are indistinguishable** — at the same relative concentration, different drugs give the same `drive` and the same result
 
 | Attempt | Outcome | Decision |
 |---|---|---|
-| Invert the 3 h endpoint to solve for a multiplier | The oscillatory ODE crossed the half-response level **15 times**; one root neither validates nor identifies the mapping | Rejected · [study/41](study/41-g12d-bridge.md) |
-| Read the sensitivity sweep as a confidence interval | An exploratory grid over multiplier 0.1–10 and slope 0.5–2 is not a pharmacological measurement | Reported as exploratory only · [study/44](study/44-bridge-sensitivity.md) |
-| Calibrate on ASP2453 instead | Required a large RTK input change and beat no simple baseline | Not adopted · [study/49](study/49-drug-response-feasibility.md) |
-| Switch the main model to the HeLa reproduction | Reproduces a published fit, but changes cancer type, drug, ODE and SSA, and still would not validate the G12D bridge | Kept separate · [study/50](study/50-hela-mapk-reproduction.md) |
-| Remove the adapter from the served path | Would disable the workspace without resolving anything | Kept, labelled `assumed_not_calibrated` · [ADR-014](docs/adr/ADR-014-current-scope-closure.md) |
+| Back out the multiplier from the 3-hour endpoint | the half-maximal point crossed 15 times in an oscillating ODE; a single root neither identifies nor validates the mapping | rejected · [study/41](study/41-g12d-bridge.md) |
+| Replace the main model with the HeLa reproduction | the published fit reproduces, but cancer type, drug, and ODE all change and it still does not validate the G12D bridge | kept separately · [study/50](study/50-hela-mapk-reproduction.md) |
+| Drop the bridge from the live path | solves nothing and disables the workspace | kept, labelled `assumed_not_calibrated` · [ADR-014](docs/adr/ADR-014-current-scope-closure.md) |
 
-Closing the gap needs raw dose–response curves and time-course pERK for this series, which are not
-available. Requirements and acceptance criteria are written up in [study/52](study/52-existing-bridge-followup.md).
+Closing the gap needs raw dose-response curves and time-course pERK for this series, which were not
+obtained. The motivating disease is pancreatic cancer, but the cellular data comes from AGS, a
+G12D-mutant gastric line, and the ODE is a Mos–MEK–ERK cascade with no explicit KRAS or RAF.
 
 ## Run
 
@@ -92,22 +99,22 @@ python3.11 -m venv .venv
 ```
 
 ```sh
-.venv/bin/python -m unittest discover -s tests      # 78; 5 skip without the local pooled v3 model
+.venv/bin/python -m unittest discover -s tests      # 78. 5 skip without the local pooled v3 model
 node --test tests/frontend_*.test.cjs               # 30
-.venv/bin/python -m harness.run                     # offline baselines, no API calls
+.venv/bin/python -m harness.run                     # offline baseline, no API calls
 ```
 
-Prediction and simulation need no LLM key. Notebooks and the separate studies need
+Prediction and simulation work without an LLM key. Notebooks and separate research use
 `requirements-research.txt`; electronic-structure work uses `experiments/g12d/requirements.txt`.
-Optional Gemini settings: [.env.example](.env.example) and [harness/README.md](harness/README.md).
+Optional Gemini setup: [.env.example](.env.example) · [harness/README.md](harness/README.md).
 
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `backend/` | Flask app, ODE, Gillespie SSA, virtual population, the bridge, the workspace UI |
-| `molbind/` | Cellular and binding RF predictors, featurisation, domain rejection |
-| `harness/` | Contract checks, tool-use evaluation, LLM adapters, offline baselines |
-| `notebooks/` | Dataset construction, audits, model training and evaluation |
-| `experiments/` | G12D contact VQE, HeLa reproduction, phase diagnostic, preserved Sotorasib work |
-| `docs/`, `study/` | Decision records and research notes — **[index](docs/)**, including the preserved earlier models and their archive endpoints |
+| `backend/` | Flask app, ODE, Gillespie SSA, virtual population, bridge, workspace UI |
+| `molbind/` | cellular and binding RF predictors, featurisation, out-of-domain refusal |
+| `harness/` | contract checks, tool-use evaluation, LLM adapters, offline baselines |
+| `notebooks/` | dataset construction, audits, model training and evaluation |
+| `experiments/` | G12D contact VQE, HeLa reproduction, topology diagnostics, archived Sotorasib work |
+| `docs/`, `study/` | decision records and research notes — **[index](docs/)** |
