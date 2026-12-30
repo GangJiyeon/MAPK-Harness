@@ -15,7 +15,7 @@ from backend.stochastic import run_stochastic
 from backend.molecular import sotorasib_case, g12d_contact_case
 from backend import mek_experiment
 from backend.g12d import run_g12d, OutsideSeries
-from molbind.series import predict_series, series_info
+from molbind.series import predict_series
 from molbind.cellular import predict_cellular, cellular_info
 from harness.agent import ProviderError
 

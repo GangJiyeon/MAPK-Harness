@@ -1,12 +1,10 @@
 import copy
-import json
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 from backend.main import app
 from molbind.series import predict_series,series_info,load_series
-from molbind.cellular import predict_cellular
 from harness.g12d_pipeline import evaluate_pipeline
 
 
