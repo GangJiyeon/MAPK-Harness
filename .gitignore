@@ -263,6 +263,14 @@ data/processed/
 *.pth
 *.onnx
 
+# Served models are tracked so a clean checkout runs and CI can test them.
+# Their training structures and measured labels are already published in the
+# neighbouring oof CSVs, so the binaries disclose nothing further.
+!data/models/g12d-series/model.joblib
+!data/models/g12d-cellular-series/model.joblib
+# The preserved pooled v3 model stays local: data/processed/ is excluded as a
+# whole, and its /archive/predict tests skip when the binary is absent.
+
 # External API response cache
 data/extcheck/*.json
 
