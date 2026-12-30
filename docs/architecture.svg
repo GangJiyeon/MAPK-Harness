@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 350" width="900" height="350" role="img" aria-label="구조도: SMILES와 농도가 세포 RF로 들어가고, 미보정 연결부를 거쳐 MAPK ODE와 Gillespie SSA로 이어져 AUC 감소와 퍼짐을 만든다. 아래에 검증 3층이 있다.">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#64748b"/>
+    </marker>
+    <marker id="aw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="900" height="350" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+
+  <g font-family="Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, ui-sans-serif, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+
+    <!-- 입력 -->
+    <rect x="22" y="58" width="132" height="58" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="88" y="82" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">SMILES + 농도</text>
+    <text x="88" y="100" text-anchor="middle" font-size="11" fill="#64748b">서버가 소유하는 입력</text>
+    <path d="M154 87 L186 87" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+
+    <!-- 세포 RF -->
+    <rect x="188" y="52" width="152" height="70" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="264" y="74" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">세포 RF</text>
+    <text x="264" y="92" text-anchor="middle" font-size="11" fill="#64748b">AGS 3시간 pERK IC50</text>
+    <text x="264" y="108" text-anchor="middle" font-size="11" fill="#64748b">84개 · 범위 밖은 거절</text>
+
+    <!-- 연결부 (약한 고리) -->
+    <path d="M340 87 L382 87" stroke="#b45309" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#aw)"/>
+    <rect x="384" y="46" width="206" height="82" rx="6" fill="#fef3c7" stroke="#b45309" stroke-dasharray="5 4"/>
+    <text x="487" y="68" text-anchor="middle" font-size="14" font-weight="600" fill="#7c2d12">연결부 — 가정</text>
+    <text x="487" y="88" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#7c2d12">drive = IC50 / (IC50 + 농도)</text>
+    <text x="487" y="106" text-anchor="middle" font-size="11" fill="#92400e">배율 1 · 기울기 1</text>
+    <text x="487" y="121" text-anchor="middle" font-size="11" font-weight="600" fill="#b45309">실험 보정값 아님</text>
+
+    <!-- 분기 -->
+    <path d="M590 87 L612 87 M601 87 L601 54 M601 87 L601 120" stroke="#64748b" stroke-width="1.6" fill="none"/>
+    <path d="M601 54 L636 54" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+    <path d="M601 120 L636 120" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+
+    <!-- ODE / SSA -->
+    <rect x="638" y="30" width="136" height="50" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="706" y="50" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">MAPK ODE</text>
+    <text x="706" y="67" text-anchor="middle" font-size="11" fill="#64748b">세포마다 MEK 다름</text>
+
+    <rect x="638" y="96" width="136" height="50" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="706" y="116" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">Gillespie SSA</text>
+    <text x="706" y="133" text-anchor="middle" font-size="11" fill="#64748b">MEK 고정, 반복</text>
+
+    <!-- 출력 -->
+    <path d="M774 55 L800 55 L800 121 L774 121" stroke="#64748b" stroke-width="1.6" fill="none"/>
+    <path d="M800 88 L826 88" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+    <rect x="828" y="58" width="52" height="60" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="854" y="82" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">AUC</text>
+    <text x="854" y="97" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">감소</text>
+    <text x="854" y="111" text-anchor="middle" font-size="10" fill="#64748b">+ 퍼짐</text>
+
+    <!-- 분리 실험 주석 -->
+    <text x="706" y="165" text-anchor="middle" font-size="10.5" fill="#64748b">분리된 두 실험 — 두 표준편차는 더하거나 빼는 값이 아님</text>
+
+    <!-- 검증 -->
+    <rect x="22" y="196" width="858" height="132" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+    <text x="40" y="218" font-size="12" font-weight="700" fill="#334155" letter-spacing="0.5">검증</text>
+
+    <rect x="40" y="230" width="266" height="80" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="56" y="251" font-size="12.5" font-weight="600" fill="#0f172a">1 · 계산 중 수치 검사</text>
+    <text x="56" y="269" font-size="11" fill="#64748b">총량 보존 · 비음수</text>
+    <text x="56" y="285" font-size="11" fill="#64748b">정수 개수 · 적분 성공</text>
+    <text x="56" y="301" font-size="11" font-style="italic" fill="#b45309">실패 → 폐기, 부분 결과 없음</text>
+
+    <rect x="318" y="230" width="266" height="80" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="334" y="251" font-size="12.5" font-weight="600" fill="#0f172a">2 · 인계 시 계약 검사</text>
+    <text x="334" y="269" font-size="11" fill="#64748b">12개 — 출처 · 연결부 상수 ·</text>
+    <text x="334" y="285" font-size="11" fill="#64748b">RF 값 사용 · drive 재계산</text>
+    <text x="334" y="301" font-size="11" font-style="italic" fill="#b45309">요약값을 원본 표본에서 재계산</text>
+
+    <rect x="596" y="230" width="266" height="80" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="612" y="251" font-size="12.5" font-weight="600" fill="#0f172a">3 · CI의 테스트</text>
+    <text x="612" y="269" font-size="11" fill="#64748b">Python 78 · 프런트 30</text>
+    <text x="612" y="285" font-size="11" fill="#64748b">ODE–SBML 대조, SSA 불변량,</text>
+    <text x="612" y="301" font-size="11" fill="#64748b">거절 경로, 지연 응답 처리</text>
+  </g>
+</svg>

@@ -1,152 +1,105 @@
 # MAPK-Harness
 
-A web experiment workspace for **KRAS G12D cellular-activity prediction and conditional MAPK response comparisons**.
+**한국어** · [English](README.en.md)
 
-The original question is why responses to KRAS-targeted treatment can differ between cells, motivated by pancreatic cancer. The implemented prototype combines a restricted cellular RF predictor, a published MAPK ODE, reduced Gillespie simulation, a virtual population and bounded LLM/tool checks. The RF assay uses **AGS cells**; the project has not reproduced pancreatic-cancer drug responses or established the causes of real cell-to-cell variation.
+같은 KRAS G12D 변이를 가진 세포들이 같은 약물 농도에서 왜 다르게 반응하는지를 다루는 작업공간입니다.
+**실험으로 검증된 약효 예측기가 아니라, 가정을 명시한 채 그 안에서 통제된 비교를 하는 도구**입니다.
+제한된 계열의 RF가 세포 활성을 추정하고, 명시적으로 미보정인 연결부 하나가 그 값을 상류 억제로 바꾸며,
+공개된 MAPK ODE와 Gillespie 시뮬레이션이 반응과 그 퍼짐을 만듭니다. 모든 결과는 그 연결부에 **조건부**입니다.
+계산이 성공했다는 사실은 해당 화합물이 그 반응을 일으킨다는 근거가 되지 않습니다.
 
-**Current status:** existing implementation retained; this iteration closed with the drug-to-signal connection unresolved. The app still passes the RF prediction through an **uncalibrated adapter**. Successful execution does not establish that a compound produces the simulated response. Documentation cleanup has not disabled or scientifically validated this connection. No switch to the separately investigated ASP2453 or HeLa models has been adopted. [Scope decision](docs/adr/ADR-014-current-scope-closure.md).
+<img src="docs/architecture.svg" alt="SMILES와 농도가 세포 RF로 들어가고, 미보정 연결부를 거쳐 MAPK ODE와 Gillespie SSA로 이어져 AUC 감소와 퍼짐을 만든다. 아래에 검증 3층이 있다." width="100%">
 
-## User workflow
+## 확인된 것과 확인되지 않은 것
 
-1. **Input:** choose an example or enter a supported SMILES and concentration.
-2. **Simulate:** apply the assumed connection and run ODE/Gillespie calculations. Interpret the output as conditional on that connection, not as experimentally validated drug action.
-3. **Inspect:** click a virtual cell to open its intracellular signals in the same observation area. Selection pauses playback; returning to the population preserves the selected cell and time. Read instantaneous activity separately from accumulated signal change.
+이 저장소에는 **증거 등급이 서로 다른 네 가지**가 섞여 있습니다. 합친다고 엔드투엔드 약리학적 타당성이
+되지 않으며, 이 표가 프로젝트 전체의 정직한 요약입니다.
 
-After a result is available, **additional comparison** opens an optional Gemini-assisted request to fix MEK abundance across the population. Opening the panel makes no API call. A plan request uses one call; numerical inputs remain server-controlled and calculation starts after explicit application.
-
-The workspace uses a population→cell drilldown without observation tabs. Input-molecule details are opened beside the SMILES field. The reference assumption stays visible; prediction evidence, harness checks, time curves and numerical settings remain in details. Molecular inspection includes generated 2D/3D structures and a separate representative quantum benchmark. [Interaction checks](study/47-cell-drilldown.md).
-
-## Calculation flow
-
-```mermaid
-flowchart LR
-    A[Compound SMILES + concentration] --> B[AGS 3h cellular pERK IC50 RF]
-    B -. Unvalidated adapter .-> C[Assumed upstream inhibition]
-    C --> D[MEK abundance variation: ODE]
-    C --> E[Fixed MEK: Gillespie repeats]
-    D --> F[AUC reduction and variability comparison]
-    E --> F
-```
-
-The result panel separates **RF prediction**, the **uncalibrated connection assumption**, and the **conditional simulation output**. Population colors and intracellular maps share the instantaneous ERK-PP/total-ERK scale; displayed cell count, size and positions stay fixed. The population scene represents eight MEK-level ODE calculations, while stochastic repeats remain in the detailed report. [Display mapping and browser checks](study/57-evidence-ui.md).
-
-The ODE population and fixed-MEK stochastic repeats are **two isolated model experiments**. Their standard deviations are not additive causal contributions.
-
-RF predictions, ODE/SSA outputs and execution-contract checks have different evidence. They do not collectively establish end-to-end pharmacological validity.
-
-## Intrinsic and extrinsic variability
-
-Intrinsic variability is represented by stochastic reaction events at fixed initial molecule counts. Extrinsic variability is represented by assumed cell-to-cell MEK abundance differences relative to the modeled reaction system. This does not imply that differences in extracellular environments have been reproduced.
-
-The app supports controlled comparisons **inside the assumed model**. It has not identified the causes or their relative contributions in real cells. Fixing MEK leaves stochastic variability; the separate mixed-versus-fixed comparison did not establish a consistent variance difference. These findings do not establish absence of a biological MEK effect.
-
-This version retains the existing implementation and defers model replacement. [Whole-project overview and completion scope](study/55-project-overview.md).
-
-## Evidence and assumptions
-
-| Part | Basis | Scope |
+| 등급 | 해당하는 것 | 해당하지 않는 것 |
 |---|---|---|
-| Cellular RF | 84 same-scaffold compounds, US11453683 / assay10844_2, AGS 3h pERK/GAPDH | Within-series cellular IC50 estimation; no independent external validation |
-| ODE | Kholodenko2000, BioModels BIOMD0000000010 | Reduced Mos–MEK–ERK cascade; rates and original reference checked against SBML/COPASI |
-| Gillespie | Direct SSA on the specified reduced reaction system | Exact event simulation of that chosen jump process; microscopic reaction noise and molecule-count scale not experimentally validated |
-| RF-to-signal connection | Reference multiplier1, slope1 | Explicitly uncalibrated cellular-endpoint-to-upstream mapping |
-| Virtual population | MEK-total variation and repeated stochastic runs | Assumed MEK distribution and molecule-count scale |
-| Harness | Code checks of inputs, provenance, numerical outputs and preserved comparison conditions | Execution-contract validation |
-| Molecular/VQE detail | Representative G12D contact cluster and classical/ideal-statevector comparison | Auxiliary calculation; no quantum advantage, validated binding energy or energy-to-IC50/ODE conversion established |
+| **구현 완료** | 입력→계산→시각화, 제한 RF, 확률 반복, 추가 비교, 오류 차단과 보고 | 실제 세포에 관한 어떤 것도 |
+| **수치 일치** | 원본 SBML 대조, 독립 적분, 총량 보존, 정수 개수, 재현성, 입출력 계약 | 이 모형이 옳은 모형이라는 것 |
+| **계열 내부 통계 평가** | 단일 실험·단일 골격 안에서의 교차검증 | 외부 검증, 새 골격, 새 세포주, 환자 |
+| **미검증** | RF→상류 억제 대응, 실제 단일세포 분포, 분자 수, 미시 잡음, 약물의 시간 반응, 세포 사멸 | — |
 
-Reference connection:
+구조적으로 범위 밖: 세포 사멸, 종양 감소, 환자 반응, 양자 계산에 의한 약효 개선, 변동의 원인별 기여율 분해.
 
-```text
-drive = 1 / (1 + dose_nM / predicted_cellular_IC50_nM)
-```
+## 결과
 
-It assumes that cellular pERK IC50 equals the model's upstream half-inhibition concentration. That relationship has not been experimentally calibrated. The RF endpoint is measured after **3 hours**; the default simulation summarizes **120-minute ERK AUC**. A 50% change in upstream input does not imply a 50% decrease in ERK output.
+| 측정 | 값 | 범위 |
+|---|---|---|
+| 세포 RF (무작위 5분할 × 시드 5개) | R² **0.708** · MAE **0.468** pIC50 · Spearman **0.780** | 84개, 단일 실험·골격 |
+| 같은 모델, 근접 유사체 보류 (Butina 23군집) | R² **0.647** · MAE **0.539** | 부하 검사, 여전히 계열 내부 |
+| 기준선: 학습 집합 평균 | R² **−0.040** · MAE 0.956 | — |
+| ODE vs 원본 SBML/COPASI | 최대차 **9.8e-7 nM** | 전 상태 |
+| 하네스 `adaptive_rules` / `fixed_workflow` | **8/8** · **4/8** 통과 · 고장 검출 100% / 50% · 누출 0% / 50% | 오프라인, 합성 과제 |
+| 테스트 | **108개** (Python 78 · 프런트 30) | 푸시마다 CI 실행 |
 
-The measured IC50 comes from a four-parameter concentration-response fit. Without the fitted top and bottom, its midpoint cannot automatically be equated to 50% of untreated signal. A previous 3-hour endpoint inversion found **multiple half-response crossings** in the oscillatory ODE and was rejected; solving for one multiplier does not validate or uniquely identify the connection. [Connection audit](study/41-g12d-bridge.md).
+RF 점수는 기존 탐색 자료를 재사용한 **계열 내부 교차검증**입니다. 반복 시행끼리 자료가 겹치므로 그 범위는
+분할 민감도지 신뢰구간이 아닙니다. 오프라인 하네스 기준선은 LLM 에이전트가 아닙니다. 실제 Gemini 고장
+평가는 **끝내지 못했습니다** — 1과제 완료, 2과제가 제공자 503과 API 예산으로 중단되어 인용할 LLM 성공률이 없습니다.
 
-The no-drug reference retains upstream stimulation and may oscillate. Scene colors represent instantaneous activity. AUC reduction summarizes the selected time window. Cell death, tumor shrinkage and patient response are outside the implemented output.
+## 어떻게 검증하는가
 
-[ODE source audit](study/42-ode-baseline-audit.md) · [Cellular RF evaluation](study/43-cellular-rf.md) · [Connection sensitivity](study/44-bridge-sensitivity.md).
+1. **계산 중 수치 검사** — 모든 적분에서 성공·유한값·비음수와 Mos/MEK/ERK 총량 보존을, 모든 SSA 반복에서
+   정수·비음수 개수와 반응별 기질을 검사합니다. 하나라도 실패하면 결과를 폐기합니다.
+   **부분 결과도, 조용한 대체값도 없습니다.**
+2. **인계 시 계약 검사** — 12개 검사가 "예측한 값이 곧 시뮬레이터에 들어간 값"임을 확인합니다: 표적, 종점,
+   실험 맥락, 선언된 출처, `rel_tol=1e-12`로 대조한 RF 값, 요청 농도, 연결부 상수, 독립 재계산한 `drive`.
+   후속 비교는 11개를 더 쓰는데, 보고된 평균·SD·분위수를 믿지 않고 **원본 표본에서 다시 계산해 대조**합니다.
+3. **테스트** — 공개 모형과의 ODE 대조, SSA 불변량, 거절 경로, 그리고 늦게 도착한 응답이 수정된 입력을
+   덮어쓰지 않는지 같은 프런트엔드 상태 처리.
 
-## Evaluated results
+계약 검사는 연결부 상수를 import하지 않고 **일부러 리터럴로 박아 둡니다.** 그래야 연결부를 바꿨을 때
+조용히 통과하지 않고 실패합니다.
 
-- Cellular RF: five shuffled five-fold split seeds, mean R² **0.708**, MAE **0.468 pIC50**, Spearman **0.780**. Repeated evaluations reuse data.
-- Neighbor-cluster holdout within the same series: R² **0.647**, MAE **0.539 pIC50**.
-- Known examples use held-out predictions; supported new structures use the full84-compound fit. Domain filters are engineering boundaries, not calibrated confidence.
-- Exploratory connection sensitivity: multiplier0.1–10 and slope0.5–2. The primary25-point grid retained stochastic variability after fixing MEK. A consistent reduction in total population variance was not established. These ranges are exploratory assumptions, not measured bounds.
-- RF error propagation: for the same84 compounds at1,000nM, replacing measured cellular IC50 with held-out RF predictions changed the model's AUC-reduction output by a median **3.06 percentage points**, with a maximum **97.72 points**. Both calculations use the same assumed adapter; this is an input-error propagation test, not comparison with measured ERK AUC. [Results](study/48-rf-error-propagation.md).
-- The primary fixed-versus-mixed MEK comparison already used **1× predicted cellular IC50**, not only10nM. The original comparison and one independent seeded repeat both left the variance difference unresolved. This does not establish absence of a MEK effect in real cells. [Closeout evidence](study/51-current-scope-closure.md).
+## 미해결: 연결부
 
-[Main integration and live checks](study/45-cellular-main.md) · [UI organization and verification](study/46-workspace-cleanup.md).
+연결부는 측정된 세포 IC50을 모형의 상류 반감농도와 **같다고 둡니다. 보정된 적이 없습니다.** RF의 종점은
+4파라미터 적합으로 얻은 3시간 AGS pERK IC50이고, 기본 계산이 요약하는 것은 120분 ERK AUC입니다.
+**둘은 같은 양이 아니며**, 적합의 상·하한이 없으면 중점을 무처리의 50%로 읽을 수 없습니다. 1,000 nM에서
+실측 IC50 대신 held-out RF 예측을 넣으면 AUC 감소율이 **중앙값 3.06%p, 최대 97.72%p** 달라집니다.
+상대 농도가 같으면 약물이 달라도 같은 `drive`와 같은 결과가 나옵니다 — 기전·유입·지연·최대 효과가
+분리되지 않습니다.
 
-These RF scores are within-series cross-validation results, not external validation. The numerical model checks establish implementation agreement, not AGS-specific dynamics. No measured single-cell response distribution is available to validate the simulated intrinsic/extrinsic variability.
+무엇을 시도했고, 왜 현재 상태를 채택했는지:
 
-## Engineering behavior
+| 시도 | 결과 | 결정 |
+|---|---|---|
+| 3시간 종점으로 배율 역산 | 진동하는 ODE에서 반감점이 **15회 교차**. 단일 근은 대응을 검증하지도 식별하지도 못함 | 기각 · [study/41](study/41-g12d-bridge.md) |
+| 민감도 구간을 배율·기울기의 신뢰구간으로 해석 | 배율 0.1–10, 기울기 0.5–2의 탐색 격자는 약리학적 측정이 아님 | 탐색용으로만 보고 · [study/44](study/44-bridge-sensitivity.md) |
+| ASP2453으로 대신 보정 | 큰 RTK 입력 변경이 필요했고 단순 기준선 대비 우위 없음 | 미채택 · [study/49](study/49-drug-response-feasibility.md) |
+| HeLa 재현 모형으로 메인 교체 | 공개 적합은 재현되나 암종·약물·ODE·SSA가 모두 바뀌고, 그래도 G12D 연결부를 검증하지 못함 | 별도 보존 · [study/50](study/50-hela-mapk-reproduction.md) |
+| 연결부를 운영 경로에서 제거 | 아무것도 해결하지 않고 작업공간만 무력화 | 유지하되 `assumed_not_calibrated` 라벨 · [ADR-014](docs/adr/ADR-014-current-scope-closure.md) |
 
-- Server-derived activity; client overrides of IC50 or bridge parameters rejected.
-- Unsupported structures rejected before simulation.
-- Previous results and follow-up plans invalidated when inputs change.
-- Numerical failures and calculation-budget failures reported without partial success.
-- Seeded repeatability, conservation checks and downloadable calculation reports.
-- Main RF-to-input harness:12 checks. RF-backed MEK follow-up:12 checks. Gemini classifies the supported request; code performs calculations and generates the report.
-- The separate CLI harness has model-info and simulation tools, bounded calls, synthetic faults and offline baselines. A live Gemini normal task completed; the guarded four-fault comparison did **not** fully complete because of provider errors and API-call limits. Offline checks are not a live-LLM success rate. [Recorded outcomes](study/38-harness-guards.md).
+이 간극을 닫으려면 해당 계열의 **원 농도반응 곡선과 시간경과 pERK**가 필요한데, 확보하지 못했습니다.
+필요 자료와 판정 기준은 [study/52](study/52-existing-bridge-followup.md)에 정리돼 있습니다.
 
-## Run locally
-
-Development environment: Python3.11. Local datasets and trained model binaries are excluded from Git. A clean checkout requires these artifacts to be prepared before running the main workspace:
-
-- `data/models/g12d-series/model.joblib` — parent series and preserved binding model.
-- `data/models/g12d-cellular-series/model.joblib` — main cellular predictor.
+## 실행
 
 ```sh
 python3.11 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-# After preparing the local model artifacts:
-.venv/bin/python -m flask --app backend.main run --host 127.0.0.1 --port 5051
+.venv/bin/python -m flask --app backend.main run --host 127.0.0.1 --port 5051   # /stochastic
 ```
-
-Open [the experiment workspace](http://127.0.0.1:5051/stochastic).
-
-`requirements.txt` covers the workspace and the test suite only. Rebuilding models, running the notebooks or reproducing the separate studies needs the research extras as well:
 
 ```sh
-.venv/bin/python -m pip install -r requirements-research.txt
+.venv/bin/python -m unittest discover -s tests      # 78개. 로컬 pooled v3 모델이 없으면 5개 skip
+node --test tests/frontend_*.test.cjs               # 30개
+.venv/bin/python -m harness.run                     # 오프라인 기준선, API 호출 없음
 ```
 
-To rebuild the models, first prepare the audited binding and cellular tables in `data/processed/v4_candidate/`; see the [source audit](study/11-source-audit.md). Then run:
+예측과 시뮬레이션은 LLM 키 없이 동작합니다. 노트북과 별도 연구는 `requirements-research.txt`,
+전자구조 계산은 `experiments/g12d/requirements.txt`를 씁니다.
+Gemini 설정(선택): [.env.example](.env.example) · [harness/README.md](harness/README.md).
 
-```sh
-.venv/bin/python -m notebooks.56_g12d_series
-.venv/bin/python -m notebooks.57_g12d_cellular_rf
-```
+## 구조
 
-Basic prediction and simulation run without an LLM key. Optional Gemini configuration is documented in [harness/README.md](harness/README.md) and [.env.example](.env.example). Keep API keys in the local `.env` file.
-
-## Verify
-
-```sh
-.venv/bin/python -m unittest discover -s tests -v
-node --test tests/frontend_*.test.cjs
-```
-
-The test suite uses local model/data artifacts, including preserved research models. Live Gemini calls are not required. Numerical implementation checks and input/output tests are separate from biological validation.
-
-The commands above are reproduction instructions, not a claim that the entire suite or live browser/API checks were rerun during this documentation-only closeout. Prior execution evidence retains its original scope and date.
-
-## Molecular and quantum detail
-
-A representative KRAS G12D–MRTX1133 structure, PDB7RPZ, supports a small18-atom capped contact benchmark. Classical active-space and ideal VQE/statevector calculations are compared on the same Hamiltonian. The selected cluster, protonation and active space remain approximations. Electronic energies do not supply RF predictions or signaling parameters. [Reproduction and limits](experiments/g12d/README.md).
-
-## Preserved research and decisions
-
-Earlier models, data audits and design decisions remain available:
-
-- Previous100-compound binding RF: `POST /api/archive/series/predict`.
-- Earlier pooled v3 predictor: `/archive/predict`, `POST /api/archive/predict`.
-- Earlier Sotorasib G12C work: [experiments/sotorasib](experiments/sotorasib/); saved API at `GET /api/archive/molecular/sotorasib`.
-- [Study index](study/README.md), [decision records](docs/adr/), [development log](docs/DEVELOPMENT_LOG.md).
-- [README before this cleanup](docs/archive/readme-before-workspace-cleanup.md): preserved historical descriptions and reproduction instructions.
-- [README before scope closure](docs/archive/readme-before-scope-closure.md): snapshot before this evidence/limitations update.
-- [ASP2453 feasibility](study/49-drug-response-feasibility.md) and [HeLa experimental reproduction](study/50-hela-mapk-reproduction.md): separate investigations, not adopted replacements for the main application.
-
-The root README describes the retained prototype, not completion of the original biological objective. Earlier decisions and negative results remain intact. [Implemented/checked/unresolved inventory](study/51-current-scope-closure.md) · [Bounded follow-up for the existing connection](study/52-existing-bridge-followup.md).
+| 경로 | 내용 |
+|---|---|
+| `backend/` | Flask 앱, ODE, Gillespie SSA, 가상 집단, 연결부, 작업공간 UI |
+| `molbind/` | 세포·결합 RF 예측기, 특징 생성, 범위 밖 거절 |
+| `harness/` | 계약 검사, 도구 사용 평가, LLM 어댑터, 오프라인 기준선 |
+| `notebooks/` | 데이터셋 구성, 감사, 모델 학습과 평가 |
+| `experiments/` | G12D 접촉 VQE, HeLa 재현, 위상 진단, 보존된 Sotorasib 작업 |
+| `docs/`, `study/` | 의사결정 기록과 연구 노트 — **[인덱스](docs/)**. 보존된 이전 모델과 아카이브 API도 여기 |
