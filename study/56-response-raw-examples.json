@@ -1,0 +1,310 @@
+{
+  "scanned_rows": 2429854,
+  "full_file_scanned": false,
+  "examples": {
+    "1372": [
+      {
+        "CELL_LINE_NAME": "A204",
+        "SANGER_MODEL_ID": "SIDM00798",
+        "BARCODE": "12373",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L40-D1-S",
+        "DRUG_ID": "1372",
+        "CONC": "1",
+        "INTENSITY": "31727"
+      },
+      {
+        "CELL_LINE_NAME": "A204",
+        "SANGER_MODEL_ID": "SIDM00798",
+        "BARCODE": "12373",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L40-D2-S",
+        "DRUG_ID": "1372",
+        "CONC": "0.316255534471853",
+        "INTENSITY": "31536"
+      },
+      {
+        "CELL_LINE_NAME": "A204",
+        "SANGER_MODEL_ID": "SIDM00798",
+        "BARCODE": "12373",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L40-D3-S",
+        "DRUG_ID": "1372",
+        "CONC": "0.10001756308407801",
+        "INTENSITY": "36602"
+      },
+      {
+        "CELL_LINE_NAME": "A204",
+        "SANGER_MODEL_ID": "SIDM00798",
+        "BARCODE": "12373",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L40-D4-S",
+        "DRUG_ID": "1372",
+        "CONC": "0.0316311078697273",
+        "INTENSITY": "38035"
+      },
+      {
+        "CELL_LINE_NAME": "A204",
+        "SANGER_MODEL_ID": "SIDM00798",
+        "BARCODE": "12373",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L40-D5-S",
+        "DRUG_ID": "1372",
+        "CONC": "0.0100035129252774",
+        "INTENSITY": "43102"
+      },
+      {
+        "CELL_LINE_NAME": "A204",
+        "SANGER_MODEL_ID": "SIDM00798",
+        "BARCODE": "12373",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L40-D6-S",
+        "DRUG_ID": "1372",
+        "CONC": "0.00316366632677971",
+        "INTENSITY": "44344"
+      },
+      {
+        "CELL_LINE_NAME": "A204",
+        "SANGER_MODEL_ID": "SIDM00798",
+        "BARCODE": "12373",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L40-D7-S",
+        "DRUG_ID": "1372",
+        "CONC": "0.00100052698506632",
+        "INTENSITY": "45013"
+      },
+      {
+        "CELL_LINE_NAME": "MES-SA",
+        "SANGER_MODEL_ID": "SIDM00625",
+        "BARCODE": "12375",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L40-D1-S",
+        "DRUG_ID": "1372",
+        "CONC": "1",
+        "INTENSITY": "43293"
+      },
+      {
+        "CELL_LINE_NAME": "MES-SA",
+        "SANGER_MODEL_ID": "SIDM00625",
+        "BARCODE": "12375",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L40-D2-S",
+        "DRUG_ID": "1372",
+        "CONC": "0.316255534471853",
+        "INTENSITY": "39756"
+      }
+    ],
+    "1373": [
+      {
+        "CELL_LINE_NAME": "EB-3",
+        "SANGER_MODEL_ID": "SIDM00793",
+        "BARCODE": "15115",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L48-D1-S",
+        "DRUG_ID": "1373",
+        "CONC": "10",
+        "INTENSITY": "32396"
+      },
+      {
+        "CELL_LINE_NAME": "EB-3",
+        "SANGER_MODEL_ID": "SIDM00793",
+        "BARCODE": "15115",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L48-D2-S",
+        "DRUG_ID": "1373",
+        "CONC": "3.16255534471853",
+        "INTENSITY": "22838"
+      },
+      {
+        "CELL_LINE_NAME": "EB-3",
+        "SANGER_MODEL_ID": "SIDM00793",
+        "BARCODE": "15115",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L48-D3-S",
+        "DRUG_ID": "1373",
+        "CONC": "1.00017563084078",
+        "INTENSITY": "26183"
+      },
+      {
+        "CELL_LINE_NAME": "EB-3",
+        "SANGER_MODEL_ID": "SIDM00793",
+        "BARCODE": "15115",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L48-D4-S",
+        "DRUG_ID": "1373",
+        "CONC": "0.31631107869727204",
+        "INTENSITY": "23603"
+      },
+      {
+        "CELL_LINE_NAME": "EB-3",
+        "SANGER_MODEL_ID": "SIDM00793",
+        "BARCODE": "15115",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L48-D5-S",
+        "DRUG_ID": "1373",
+        "CONC": "0.10003512925277401",
+        "INTENSITY": "33065"
+      },
+      {
+        "CELL_LINE_NAME": "EB-3",
+        "SANGER_MODEL_ID": "SIDM00793",
+        "BARCODE": "15115",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L48-D6-S",
+        "DRUG_ID": "1373",
+        "CONC": "0.031636663267797106",
+        "INTENSITY": "33256"
+      },
+      {
+        "CELL_LINE_NAME": "EB-3",
+        "SANGER_MODEL_ID": "SIDM00793",
+        "BARCODE": "15115",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L48-D7-S",
+        "DRUG_ID": "1373",
+        "CONC": "0.0100052698506632",
+        "INTENSITY": "32683"
+      },
+      {
+        "CELL_LINE_NAME": "JHU-022",
+        "SANGER_MODEL_ID": "SIDM00127",
+        "BARCODE": "15118",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L48-D1-S",
+        "DRUG_ID": "1373",
+        "CONC": "10",
+        "INTENSITY": "38896"
+      },
+      {
+        "CELL_LINE_NAME": "JHU-022",
+        "SANGER_MODEL_ID": "SIDM00127",
+        "BARCODE": "15118",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L48-D2-S",
+        "DRUG_ID": "1373",
+        "CONC": "3.16255534471853",
+        "INTENSITY": "41954"
+      }
+    ],
+    "1062": [],
+    "1736": [
+      {
+        "CELL_LINE_NAME": "EW-13",
+        "SANGER_MODEL_ID": "SIDM00621",
+        "BARCODE": "3277",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L135-D7-S",
+        "DRUG_ID": "1736",
+        "CONC": "0.0100052698506632",
+        "INTENSITY": "65712"
+      },
+      {
+        "CELL_LINE_NAME": "EW-13",
+        "SANGER_MODEL_ID": "SIDM00621",
+        "BARCODE": "3277",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L136-D7-S",
+        "DRUG_ID": "1736",
+        "CONC": "0.0100052698506632",
+        "INTENSITY": "60134"
+      },
+      {
+        "CELL_LINE_NAME": "EW-13",
+        "SANGER_MODEL_ID": "SIDM00621",
+        "BARCODE": "3277",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L135-D6-S",
+        "DRUG_ID": "1736",
+        "CONC": "0.031636663267797106",
+        "INTENSITY": "55553"
+      },
+      {
+        "CELL_LINE_NAME": "EW-13",
+        "SANGER_MODEL_ID": "SIDM00621",
+        "BARCODE": "3277",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L136-D6-S",
+        "DRUG_ID": "1736",
+        "CONC": "0.031636663267797106",
+        "INTENSITY": "64118"
+      },
+      {
+        "CELL_LINE_NAME": "EW-13",
+        "SANGER_MODEL_ID": "SIDM00621",
+        "BARCODE": "3277",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L135-D5-S",
+        "DRUG_ID": "1736",
+        "CONC": "0.10003512925277401",
+        "INTENSITY": "67903"
+      },
+      {
+        "CELL_LINE_NAME": "EW-13",
+        "SANGER_MODEL_ID": "SIDM00621",
+        "BARCODE": "3277",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L136-D5-S",
+        "DRUG_ID": "1736",
+        "CONC": "0.10003512925277401",
+        "INTENSITY": "64118"
+      },
+      {
+        "CELL_LINE_NAME": "EW-13",
+        "SANGER_MODEL_ID": "SIDM00621",
+        "BARCODE": "3277",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L135-D4-S",
+        "DRUG_ID": "1736",
+        "CONC": "0.31631107869727304",
+        "INTENSITY": "61927"
+      },
+      {
+        "CELL_LINE_NAME": "EW-13",
+        "SANGER_MODEL_ID": "SIDM00621",
+        "BARCODE": "3277",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L136-D4-S",
+        "DRUG_ID": "1736",
+        "CONC": "0.31631107869727304",
+        "INTENSITY": "64716"
+      },
+      {
+        "CELL_LINE_NAME": "EW-13",
+        "SANGER_MODEL_ID": "SIDM00621",
+        "BARCODE": "3277",
+        "ASSAY": "Glo",
+        "DURATION": "4",
+        "TAG": "L135-D3-S",
+        "DRUG_ID": "1736",
+        "CONC": "1.00017563084078",
+        "INTENSITY": "69696"
+      }
+    ]
+  }
+}

@@ -1,0 +1,251 @@
+{
+  "model": {
+    "target": "KRAS G12D",
+    "patent": "US11453683",
+    "assay": "10844_2",
+    "endpoint": "biochemical_binding_IC50",
+    "rows": 100,
+    "selection": "Largest Murcko-scaffold group by count within the largest audited binding assay, before activity evaluation.",
+    "excluded_known_racemate": 1,
+    "source_sha256": "bbb941c847868b1ddcc1d815b3d10255aa164eea3d6e2bd3dcbc0bfdbd066ac0",
+    "evaluation": {
+      "protocol": "5-fold shuffled within-assay, within-one-scaffold CV; identical feature vectors excluded across train/test; fixed seed42 and RF settings.",
+      "n": 100,
+      "r2": 0.46650332185556087,
+      "mae": 0.48115715548427174,
+      "baseline_mae": 0.7828045336888714,
+      "spearman": 0.7199596844098294,
+      "folds": [
+        {
+          "fold": 1,
+          "n": 20,
+          "train": 80,
+          "r2": 0.447945579758676,
+          "mae": 0.4702627626162078,
+          "baseline_mae": 0.7319147253671364
+        },
+        {
+          "fold": 2,
+          "n": 20,
+          "train": 80,
+          "r2": 0.5864926343116192,
+          "mae": 0.397551738396994,
+          "baseline_mae": 0.6531382977422979
+        },
+        {
+          "fold": 3,
+          "n": 20,
+          "train": 80,
+          "r2": 0.4361262584100484,
+          "mae": 0.5271629197774852,
+          "baseline_mae": 0.9166908851607793
+        },
+        {
+          "fold": 4,
+          "n": 20,
+          "train": 80,
+          "r2": 0.3396202277320878,
+          "mae": 0.5728000127042243,
+          "baseline_mae": 0.8412530180465968
+        },
+        {
+          "fold": 5,
+          "n": 20,
+          "train": 80,
+          "r2": 0.5871311414562355,
+          "mae": 0.43800834392644755,
+          "baseline_mae": 0.7710257421275467
+        }
+      ],
+      "domain_test_coverage": 0.94,
+      "accepted_mae": 0.4790839973225923,
+      "limitations": [
+        "Not scaffold-held-out or patent-held-out evaluation.",
+        "Domain filters are not calibrated per-compound confidence.",
+        "Selection and evaluation reuse previously studied data; no independent external validation.",
+        "Known samples use held-out predictions in the UI; unknown supported structures use the full-series model.",
+        "Biochemical binding IC50 is not cellular pERK IC50.",
+        "Only the confirmed racemate has been excluded; full structure/stereochemical sample audit remains incomplete."
+      ]
+    }
+  },
+  "browser": {
+    "main": {
+      "status": "20회 완료 · 455,054개 사건 · 3.369초",
+      "visible": true,
+      "prediction": "RF 예측 결합 IC50 6.502 nM · 농도 10 nM로 계산",
+      "scope": "예시 분자를 제외한 교차검증 예측 · 최대 유사도 1.000. 결합값→상류 억제 환산은 가정이며 세포 약효 예측이 아닙니다.",
+      "checks": {
+        "checks": {
+          "accepted_domain": true,
+          "assumed_link": true,
+          "binding_endpoint": true,
+          "declared_prediction_source": true,
+          "finite_positive_prediction": true,
+          "g12d_target": true,
+          "requested_dose_used": true,
+          "rf_value_used": true
+        },
+        "passed": true,
+        "scope": "RF provenance and numerical input hand-off only; biochemical-to-cellular mapping remains assumed."
+      },
+      "inputs": {
+        "activity_kind": "assumed",
+        "dose_nM": 10,
+        "duration_min": 120,
+        "ic50_nM": 6.502059263512885,
+        "label": "G12D 한정 계열 · RF 입력",
+        "mek_max": 1.2,
+        "mek_min": 0.8,
+        "mek_scale": 1,
+        "omega": 1,
+        "repeats": 20,
+        "seed": 42,
+        "source": "RF G12D-series-RF-1 · held_out_cross_validation · US11453683/10844_2 · 결합값→상류 억제 연결 가정"
+      },
+      "submitted": {
+        "smiles": "FC(F)Cc1cccc2cccc(-c3ncc4c(nc(OCC56CCCN5CCC6)nc4c3F)N3CC4CCC(C3)N4)c12",
+        "dose_nM": 10,
+        "mek_scale": 1,
+        "mek_min": 0.8,
+        "mek_max": 1.2,
+        "omega": 1,
+        "repeats": 20,
+        "duration_min": 120,
+        "seed": 42
+      }
+    },
+    "structure": {
+      "visible": true,
+      "status": "ETKDGv3 · MMFF94 · 드래그로 회전 · 예시 입체 배치 1개"
+    },
+    "plan": {
+      "visible": true,
+      "status": "조건을 확인한 뒤 적용해 주세요. 아직 재계산하지 않았습니다."
+    },
+    "followup": {
+      "visible": true,
+      "audit": "9/9 검사 통과 · 계획 모델 gemini-3.5-flash-lite · 보고서 bb70551f014872b623560916. Gemini는 요청 분류에만 사용됐으며 계산과 이 보고서는 코드로 생성했습니다.",
+      "status": "비교와 검증 완료. 왼쪽 집단은 MEK 고정 조건이며, 아래 점으로 확률 반복의 차이를 볼 수 있습니다."
+    },
+    "refused": {
+      "status": "계산 실패 · 지원하는 G12D 실험·골격·분자 특성 범위를 벗어나 예측과 계산을 중단했습니다.",
+      "hidden": true,
+      "predictionHidden": true
+    },
+    "mobile": {
+      "width": 390,
+      "scroll": 390
+    },
+    "errors": []
+  },
+  "quantum": {
+    "target": "KRAS G12D",
+    "atoms": 18,
+    "basis": "6-31+g*",
+    "results": [
+      {
+        "active_electrons": 2,
+        "spatial_orbitals": 2,
+        "selection": "Canonical frontier occupied/virtual orbitals around HOMO/LUMO; not AVAS or validated chemically sufficient space.",
+        "determinants": 4,
+        "compact_logical_qubits": 2,
+        "parameters": 3,
+        "classical_energy_hartree": -362.01434492224416,
+        "independent_fci_error_hartree": 2.220446049250313e-16,
+        "vqe_runs": [
+          {
+            "seed": 42,
+            "energy_hartree": -362.01434492224416,
+            "error_hartree": 0.0,
+            "optimizer_success": true,
+            "iterations": 8,
+            "qiskit_energy_hartree": -362.01434492224416,
+            "qiskit_check_error_hartree": 0.0
+          },
+          {
+            "seed": 43,
+            "energy_hartree": -362.01434492224416,
+            "error_hartree": 0.0,
+            "optimizer_success": true,
+            "iterations": 7,
+            "qiskit_energy_hartree": -362.01434492224416,
+            "qiskit_check_error_hartree": 0.0
+          },
+          {
+            "seed": 44,
+            "energy_hartree": -362.01434492224416,
+            "error_hartree": 0.0,
+            "optimizer_success": true,
+            "iterations": 7,
+            "qiskit_energy_hartree": -362.01434492224416,
+            "qiskit_check_error_hartree": 0.0
+          }
+        ]
+      },
+      {
+        "active_electrons": 4,
+        "spatial_orbitals": 4,
+        "selection": "Canonical frontier occupied/virtual orbitals around HOMO/LUMO; not AVAS or validated chemically sufficient space.",
+        "determinants": 36,
+        "compact_logical_qubits": 6,
+        "parameters": 35,
+        "classical_energy_hartree": -362.0143449864602,
+        "independent_fci_error_hartree": 8.881784197001252e-16,
+        "vqe_runs": [
+          {
+            "seed": 42,
+            "energy_hartree": -362.0143449864602,
+            "error_hartree": 0.0,
+            "optimizer_success": true,
+            "iterations": 19,
+            "qiskit_energy_hartree": -362.0143449864602,
+            "qiskit_check_error_hartree": 0.0
+          },
+          {
+            "seed": 43,
+            "energy_hartree": -362.0143449864602,
+            "error_hartree": 0.0,
+            "optimizer_success": true,
+            "iterations": 17,
+            "qiskit_energy_hartree": -362.0143449864602,
+            "qiskit_check_error_hartree": 0.0
+          },
+          {
+            "seed": 44,
+            "energy_hartree": -362.0143449864602,
+            "error_hartree": 0.0,
+            "optimizer_success": true,
+            "iterations": 18,
+            "qiskit_energy_hartree": -362.0143449864602,
+            "qiskit_check_error_hartree": 0.0
+          }
+        ]
+      }
+    ],
+    "qiskit_statevector_verified": true,
+    "drives_ic50": false,
+    "drives_mapk": false
+  },
+  "tests": {
+    "python": 67,
+    "javascript": 25
+  },
+  "artifacts": {
+    "data/models/g12d-series/model.joblib": "ca42ca09a9b6e90da3c79a8ed94241ed3c81561a04ebae9167c60813a60298af",
+    "data/models/g12d-series/oof.csv": "8048b3dab9694b399130caf6f3a67f3b26c773a8288304f8342b7f6b3085320a",
+    "backend/data/g12d-contact.json": "c6e92edb1dd9e48ad028d03d1a5595e10e3f5e64da2ff307e6ae071cd61eede5"
+  },
+  "final_browser": {
+    "summary": {
+      "prediction": "RF 예측 결합 IC50 6.502 nM · 농도 10 nM로 계산",
+      "scope": "예시 분자를 제외한 교차검증 예측 · 최대 유사도 0.857. 결합값→상류 억제 환산은 가정이며 세포 약효 예측이 아닙니다.",
+      "quick": "RF 추정 IC50 6.502 nM · 투여 10 nM → 120분 누적 ERK 신호 25.6% 감소 (가정한 ODE 모형)",
+      "pipeline": "RF→신호 입력 하네스 8/8 통과",
+      "visible": true,
+      "quantum": "현재 입력한 G12D 화합물입력 분자의 구조 보기입니다. 생성한 3D 배치는 결합 자세·전자 밀도·VQE 결과가 아닙니다.2D3D 생성자동 회전수소−+초기화실제 RF 입력의 2D 구조입니다. 실험에서 관측한 결합 자세는 아닙니다.G12D 분자·양자 분석의 상태공개 KRAS G12D–MRTX1133 구조 7RPZ가 같은 골격에 해당함을 확인했습니다. G12D에서 확인한 계산만 이 영역에 연결합니다. MRTX1133–Asp12 접촉에서 잘라낸18원자 근사로 고전·VQE 실행을 확인했습니다. 현재 입력 분자 전체의 전자 계산은 아닙니다.CAS(4전자,4궤도) · 압축 논리6큐비트 · 이상적 상태벡터 VQE 3시드와 Qiskit 회로 교차 확인. 같은 활성공간의 고전 에너지 -362.014344986 Hartree와 오차10⁻⁸ Hartree 미만.고정된 잘린 구조·가정한 양성자화·환경 생략의 실행 가능성 시험입니다. 활성공간 충분성·결합력·약효·양자 이점을 입증하지 않으며 RF·신호 입력으로 환산하지 않습니다.G12D 공개 결합 구조 · 7RPZ"
+    },
+    "errors": [],
+    "external_api_calls": 0
+  }
+}

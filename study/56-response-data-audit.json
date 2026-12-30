@@ -1,0 +1,128 @@
+{
+  "gdsc_rows": 242036,
+  "cell_names": 969,
+  "model_ids": 969,
+  "drug_names": 286,
+  "drug_ids": 295,
+  "drugs": [
+    {
+      "name": "Trametinib",
+      "drug_id": 1372,
+      "rows": 966,
+      "models": 966,
+      "mapped_models": 966,
+      "models_with_any_driver_record": 948,
+      "ln_ic50_above_max_concentration": 589,
+      "dose_ranges_uM": [
+        {
+          "MIN_CONC": 0.001001,
+          "MAX_CONC": 1.0
+        },
+        {
+          "MIN_CONC": 0.000977,
+          "MAX_CONC": 1.0
+        }
+      ],
+      "tissues": {
+        "Lung": 190,
+        "Haematopoietic and Lymphoid": 167,
+        "Skin": 57,
+        "Central Nervous System": 56,
+        "Breast": 51,
+        "Large Intestine": 48,
+        "Head and Neck": 41,
+        "Bone": 41
+      },
+      "braf_v600e_records": 65,
+      "kras_g12d_records": 32
+    },
+    {
+      "name": "Dabrafenib",
+      "drug_id": 1373,
+      "rows": 954,
+      "models": 954,
+      "mapped_models": 954,
+      "models_with_any_driver_record": 936,
+      "ln_ic50_above_max_concentration": 849,
+      "dose_ranges_uM": [
+        {
+          "MIN_CONC": 0.010005,
+          "MAX_CONC": 10.0
+        },
+        {
+          "MIN_CONC": 0.009766,
+          "MAX_CONC": 10.0
+        }
+      ],
+      "tissues": {
+        "Lung": 187,
+        "Haematopoietic and Lymphoid": 165,
+        "Skin": 55,
+        "Central Nervous System": 54,
+        "Breast": 51,
+        "Large Intestine": 47,
+        "Head and Neck": 41,
+        "Bone": 40
+      },
+      "braf_v600e_records": 63,
+      "kras_g12d_records": 31
+    },
+    {
+      "name": "Selumetinib",
+      "drug_id": 1062,
+      "rows": 949,
+      "models": 949,
+      "mapped_models": 949,
+      "models_with_any_driver_record": 932,
+      "ln_ic50_above_max_concentration": 734,
+      "dose_ranges_uM": [
+        {
+          "MIN_CONC": 0.010005,
+          "MAX_CONC": 10.0
+        }
+      ],
+      "tissues": {
+        "Lung": 188,
+        "Haematopoietic and Lymphoid": 163,
+        "Skin": 56,
+        "Central Nervous System": 54,
+        "Breast": 51,
+        "Large Intestine": 47,
+        "Bone": 41,
+        "Ovary": 40
+      },
+      "braf_v600e_records": 64,
+      "kras_g12d_records": 30
+    }
+  ],
+  "files": {
+    "mutations.zip": {
+      "bytes": 584662,
+      "sha256": "f8f97a7301ca604d69ffb1ed30d7d386901803f6a9bcda012084e0e6b1b44dce"
+    },
+    "prism-treatment.csv": {
+      "bytes": 3788355,
+      "sha256": "9d0d1fb4faa87a63cd84965ec5e2b55a9df5680520a41b029abb679cfd4384f7"
+    },
+    "prism-cells.csv": {
+      "bytes": 40979,
+      "sha256": "b93436b5f4bcf5fd14589697be4ca8f99ffd99d639223080380bc514c3718d27"
+    },
+    "gdsc2-raw.zip": {
+      "bytes": 122866072,
+      "sha256": "45dca6c707dcb8b80e73764adc91aeabe9c620af4a3f1f87648c80c35cd74d1b"
+    },
+    "prism-readme.txt": {
+      "bytes": 7647,
+      "sha256": "ed453e2bbaecff26cf923d8a69290f2c18fd7488d5a7d6903821980e6d49c99d"
+    },
+    "gdsc2.xlsx": {
+      "bytes": 21330376,
+      "sha256": "f950a7027be265f8a7a74220a27fd18cbd368485349bd8c2048e88bb1cd07560"
+    },
+    "models.csv": {
+      "bytes": 953924,
+      "sha256": "5e2868d7c063dfd83b8965cbab60f7531f5089968107999e316a2a38e07da6d9"
+    }
+  }
+}

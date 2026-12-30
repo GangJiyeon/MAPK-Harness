@@ -1,0 +1,65 @@
+{
+  "design": {
+    "status": "independent_confirmation_one_run_only",
+    "seed": 20261228,
+    "drive": 0.5,
+    "dose_nM": 1121.6821880403254,
+    "dose_over_predicted_cellular_ic50": 1.0,
+    "alpha": 1.0,
+    "h": 1.0,
+    "duration_min": 120,
+    "omega": 1.0,
+    "mek_scales": [
+      0.8250000000000001,
+      0.875,
+      0.925,
+      0.9750000000000001,
+      1.0250000000000001,
+      1.0750000000000002,
+      1.125,
+      1.175
+    ],
+    "fixed_n": 96,
+    "mixed_n": 96,
+    "repeats_per_stratum": 12,
+    "bootstrap_repeats": 2000,
+    "report": "Report both archived and new runs; no seed selection or repeated significance search"
+  },
+  "archived": {
+    "drive": 0.5,
+    "fixed_ssa_sd": 0.0550883694744106,
+    "mixed_ssa_sd": 0.053103974625340465,
+    "within_variance": 0.0025399134799136518,
+    "between_variance_raw": 0.0002801186410951524,
+    "mixed_minus_fixed_variance": -0.0002146963303403691,
+    "exploratory_bootstrap_difference_95": [
+      -0.0015278590770829354,
+      0.0009955817262891228
+    ],
+    "difference_status": "unresolved",
+    "fixed_reduction_mean": 0.17081719586338465,
+    "mixed_reduction_mean": 0.16412474886211018,
+    "trajectories": 192,
+    "events": 4536775,
+    "elapsed_s": 26.401
+  },
+  "confirmation": {
+    "drive": 0.5,
+    "fixed_ssa_sd": 0.05415396452730249,
+    "mixed_ssa_sd": 0.0514006580682005,
+    "within_variance": 0.0025462187718277435,
+    "between_variance_raw": 9.580887801632207e-05,
+    "mixed_minus_fixed_variance": -0.0002906242241802709,
+    "exploratory_bootstrap_difference_95": [
+      -0.0014800312178643062,
+      0.0009249559786006171
+    ],
+    "difference_status": "unresolved",
+    "fixed_reduction_mean": 0.1633065635406644,
+    "mixed_reduction_mean": 0.1689343202666801,
+    "trajectories": 192,
+    "events": 4534602,
+    "elapsed_s": 41.588
+  },
+  "production_unchanged": true
+}

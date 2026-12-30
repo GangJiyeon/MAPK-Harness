@@ -1,0 +1,83 @@
+{
+  "browser": {
+    "basic": {
+      "status": "20회 완료 · 467,691개 사건 · 3.498초",
+      "askEnabled": true
+    },
+    "proposal": {
+      "visible": true,
+      "status": "조건을 확인한 뒤 적용해 주세요. 아직 재계산하지 않았습니다.",
+      "changes": "MEK 범위 0.8~1.2배 → 모두 1배로 고정",
+      "preserved": "유지: IC50 10 nM · 농도 10 nM · 120분 · Ω 1 · 20회 · 시드 42"
+    },
+    "comparison": {
+      "visible": true,
+      "status": "비교와 검증 완료. 왼쪽 집단은 MEK 고정 조건이며, 아래 점으로 확률 반복의 차이를 볼 수 있습니다.",
+      "conclusion": "이번 모형에서는 MEK 양 차이를 없애면 ODE 집단의 차이는 사라지지만, 동일 조건의 확률 반응 반복에는 차이가 남았습니다.",
+      "before": "0.093",
+      "fixed": "0.000",
+      "noise": "5.389",
+      "audit": "9/9 검사 통과 · 계획 모델 gemini-3.5-flash-lite · 보고서 af8f05e3f66d25d3a78af26b. Gemini는 요청 분류에만 사용됐으며 계산과 이 보고서는 코드로 생성했습니다.",
+      "checks": [
+        "통과 · 요청한 반복 수 완료",
+        "통과 · 같은 조건 ODE 집단의 차이 소실",
+        "통과 · 실행 입력과 반환 입력 일치",
+        "통과 · 수치 유한성",
+        "통과 · 모든 ODE 비교 집단의 MEK 배수 동일",
+        "통과 · 농도·시간·시드·반복 수 등 원래 조건 유지",
+        "통과 · 기존 고정-MEK 확률 반복과 재현 일치",
+        "통과 · 동일한 모형 버전",
+        "통과 · 분포 요약의 일관성"
+      ],
+      "dots": 20
+    },
+    "invalidated": {
+      "hidden": true,
+      "disabled": true
+    },
+    "errors": []
+  },
+  "ui_errors": {
+    "failure": {
+      "message": "계획 실패 · 서비스 일시 오류 (provider_http_503)",
+      "baselineVisible": true,
+      "planHidden": true,
+      "askEnabled": true
+    },
+    "mobile": {
+      "width": 390,
+      "scroll": 390,
+      "followup": true
+    },
+    "providerCall": "synthetic 503 response; zero external calls"
+  },
+  "usage": {
+    "api_calls": 1,
+    "input_tokens": 107,
+    "output_tokens": 13
+  },
+  "inputs": {
+    "dose_nM": 10.0,
+    "ic50_nM": 10.0,
+    "mek_scale": 1.0,
+    "omega": 1.0,
+    "duration_min": 120.0,
+    "repeats": 20,
+    "seed": 42,
+    "mek_min": 0.8,
+    "mek_max": 1.2,
+    "label": "가상 약물 A",
+    "source": "",
+    "activity_kind": "assumed"
+  },
+  "actual_report_id": "af8f05e3f66d25d3a78af26b",
+  "tests": {
+    "python": 40,
+    "javascript": 19
+  },
+  "limitations": [
+    "Single supported request demonstrated with one live model call.",
+    "Not a heterogeneous-SSA variance decomposition or biological validation.",
+    "The LLM classifies intent; plans, calculations and report are code-generated."
+  ]
+}

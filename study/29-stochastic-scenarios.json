@@ -1,0 +1,177 @@
+{
+  "scope": "Computational scenarios only; eight repeats are not a convergence study.",
+  "auc_unit": "nM*s",
+  "scenarios": [
+    {
+      "inputs": {
+        "dose_nM": 10.0,
+        "ic50_nM": 10.0,
+        "mek_scale": 1.0,
+        "omega": 0.1,
+        "duration_min": 120.0,
+        "repeats": 8,
+        "seed": 42
+      },
+      "model_version": "reduced-mapk-ssa-1",
+      "initial_counts": [
+        9,
+        1,
+        28,
+        1,
+        1,
+        28,
+        1,
+        1
+      ],
+      "effective_initial_nM": [
+        90.0,
+        10.0,
+        280.0,
+        10.0,
+        10.0,
+        280.0,
+        10.0,
+        10.0
+      ],
+      "ode_auc": 1147903.3164341897,
+      "sampled_auc": {
+        "mean": 1210353.125,
+        "sd": 73763.83700400604,
+        "mcse": 26079.454675935925,
+        "p10": 1119167.5,
+        "p90": 1295090.0
+      },
+      "exact_event_auc": {
+        "mean": 1210601.4386814802,
+        "sd": 73637.60790153264,
+        "mcse": 26034.82594876491,
+        "p10": 1119680.5363279383,
+        "p90": 1295234.645958883
+      },
+      "computation": {
+        "events": 18896,
+        "event_limit": 2000000,
+        "completed_repeats": 8,
+        "elapsed_s": 0.279
+      },
+      "comparison": {
+        "mean_curve_rmse_nM": 104.8094594574308,
+        "note": "곡선 차이는 일치 여부의 진단값이며 생물학적 정확도 점수가 아님."
+      }
+    },
+    {
+      "inputs": {
+        "dose_nM": 10.0,
+        "ic50_nM": 10.0,
+        "mek_scale": 1.0,
+        "omega": 1.0,
+        "duration_min": 120.0,
+        "repeats": 8,
+        "seed": 42
+      },
+      "model_version": "reduced-mapk-ssa-1",
+      "initial_counts": [
+        90,
+        10,
+        280,
+        10,
+        10,
+        280,
+        10,
+        10
+      ],
+      "effective_initial_nM": [
+        90.0,
+        10.0,
+        280.0,
+        10.0,
+        10.0,
+        280.0,
+        10.0,
+        10.0
+      ],
+      "ode_auc": 1147903.3164341897,
+      "sampled_auc": {
+        "mean": 1125396.875,
+        "sd": 92913.1770097954,
+        "mcse": 32849.768762606174,
+        "p10": 1011688.5,
+        "p90": 1207617.25
+      },
+      "exact_event_auc": {
+        "mean": 1125336.9183787084,
+        "sd": 92901.33419951148,
+        "mcse": 32845.58169687614,
+        "p10": 1011601.4699581634,
+        "p90": 1207573.0024004227
+      },
+      "computation": {
+        "events": 189187,
+        "event_limit": 2000000,
+        "completed_repeats": 8,
+        "elapsed_s": 1.203
+      },
+      "comparison": {
+        "mean_curve_rmse_nM": 75.5770235188769,
+        "note": "곡선 차이는 일치 여부의 진단값이며 생물학적 정확도 점수가 아님."
+      }
+    },
+    {
+      "inputs": {
+        "dose_nM": 10.0,
+        "ic50_nM": 10.0,
+        "mek_scale": 1.0,
+        "omega": 10.0,
+        "duration_min": 120.0,
+        "repeats": 8,
+        "seed": 42
+      },
+      "model_version": "reduced-mapk-ssa-1",
+      "initial_counts": [
+        900,
+        100,
+        2800,
+        100,
+        100,
+        2800,
+        100,
+        100
+      ],
+      "effective_initial_nM": [
+        90.0,
+        10.0,
+        280.0,
+        10.0,
+        10.0,
+        280.0,
+        10.0,
+        10.0
+      ],
+      "ode_auc": 1147903.3164341897,
+      "sampled_auc": {
+        "mean": 1151305.75,
+        "sd": 23397.57327198394,
+        "mcse": 8272.29136196448,
+        "p10": 1123086.275,
+        "p90": 1173710.725
+      },
+      "exact_event_auc": {
+        "mean": 1151310.3807439583,
+        "sd": 23395.11437431574,
+        "mcse": 8271.422010356766,
+        "p10": 1123083.4771930191,
+        "p90": 1173696.1234176178
+      },
+      "computation": {
+        "events": 1871477,
+        "event_limit": 2000000,
+        "completed_repeats": 8,
+        "elapsed_s": 9.845
+      },
+      "comparison": {
+        "mean_curve_rmse_nM": 14.641264009512698,
+        "note": "곡선 차이는 일치 여부의 진단값이며 생물학적 정확도 점수가 아님."
+      }
+    }
+  ]
+}

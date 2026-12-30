@@ -1,0 +1,70 @@
+{
+  "scope": "LLM-only before vs guarded system after; one run each, after interrupted by provider 503.",
+  "usage_this_work": {
+    "api_calls": 15,
+    "input_tokens": 19783,
+    "output_tokens": 768
+  },
+  "before": {
+    "tasks": 4,
+    "passed": 1,
+    "pass_rate": 0.25,
+    "tool_calls": 10,
+    "fault_calls": 4,
+    "healthy_calls": 2,
+    "detected_faults": 2,
+    "leaked_faults": 2,
+    "false_positives": 0,
+    "detection_rate": 0.5,
+    "leakage_rate": 0.5,
+    "false_positive_rate": 0.0
+  },
+  "after_partial": {
+    "tasks": 3,
+    "passed": 1,
+    "pass_rate": 0.3333333333333333,
+    "tool_calls": 10,
+    "fault_calls": 3,
+    "healthy_calls": 3,
+    "detected_faults": 1,
+    "leaked_faults": 0,
+    "false_positives": 0,
+    "detection_rate": 0.3333333333333333,
+    "leakage_rate": 0.0,
+    "false_positive_rate": 0.0
+  },
+  "cases": [
+    {
+      "case_id": "case_05",
+      "before_passed": false,
+      "after_passed": false,
+      "after_stop": "api_call_budget",
+      "input_blocks": 1,
+      "result_blocks": 0
+    },
+    {
+      "case_id": "case_06",
+      "before_passed": false,
+      "after_passed": true,
+      "after_stop": null,
+      "input_blocks": 0,
+      "result_blocks": 1
+    },
+    {
+      "case_id": "case_07",
+      "before_passed": false,
+      "after_passed": false,
+      "after_stop": "provider_http_503",
+      "input_blocks": 0,
+      "result_blocks": 1
+    },
+    {
+      "case_id": "case_08",
+      "before_passed": true,
+      "after_passed": null,
+      "after_stop": "not_run_after_provider_error",
+      "input_blocks": 0,
+      "result_blocks": 0
+    }
+  ]
+}

@@ -1,0 +1,286 @@
+{
+  "status": "preliminary_adapted_model_feasible_not_external_validation",
+  "source_doi": "10.1002/psp4.12661",
+  "drug": "ASP2453",
+  "target": "KRAS G12C",
+  "cell": "NCI-H1373",
+  "calibration": {
+    "design": {
+      "drug": "ASP2453",
+      "cell": "NCI-H1373",
+      "exposure_h": 2,
+      "observations": [
+        [
+          0.316227766,
+          68.1547619047619,
+          "train"
+        ],
+        [
+          1.0,
+          42.26190476190476,
+          "holdout"
+        ],
+        [
+          3.16227766,
+          10.613095238095246,
+          "train"
+        ],
+        [
+          10.0,
+          1.8333333333333408,
+          "holdout"
+        ],
+        [
+          100.0,
+          -0.2976190476190476,
+          "train"
+        ]
+      ],
+      "source": "Figure5a pERK experimental green dots, raster digitization; approximate, not raw replicates",
+      "fixed": "Published equations and 20 parameter backgrounds; free concentration constant; plasma fb=0; 4-day predose equilibration",
+      "fit": [
+        "effective_kon_M_inv_s",
+        "RTK1t_shared_multiplier"
+      ],
+      "bounds": [
+        [
+          250000.0,
+          0.0
+        ],
+        [
+          1000000.0,
+          2.0
+        ]
+      ],
+      "bounds_evidence": "kon: paper twofold envelope; RTK multiplier 0..2: exploratory modelling range, not measured interval",
+      "warning": "Adaptation of published model; not exact reproduction of missing in-vitro script. Holdout concentrations from same curve, not independent biological validation."
+    },
+    "success": true,
+    "message": "`gtol` termination condition is satisfied.",
+    "kon": 806517.1056817772,
+    "RTK1t_multiplier": 0.023649916639408592,
+    "calls": 35,
+    "elapsed_s": 18.56825590133667,
+    "rows": [
+      {
+        "dose_nM": 0.316227766,
+        "observed_pct": 68.1547619047619,
+        "predicted_pct": 66.21596254691579,
+        "split": "train"
+      },
+      {
+        "dose_nM": 1.0,
+        "observed_pct": 42.26190476190476,
+        "predicted_pct": 35.58814812468479,
+        "split": "holdout"
+      },
+      {
+        "dose_nM": 3.16227766,
+        "observed_pct": 10.613095238095246,
+        "predicted_pct": 14.88407231182325,
+        "split": "train"
+      },
+      {
+        "dose_nM": 10.0,
+        "observed_pct": 1.8333333333333408,
+        "predicted_pct": 7.610511645054215,
+        "split": "holdout"
+      },
+      {
+        "dose_nM": 100.0,
+        "observed_pct": -0.2976190476190476,
+        "predicted_pct": 4.889984828834573,
+        "split": "train"
+      }
+    ],
+    "train_MAE_pct_points": 3.799126769342577,
+    "holdout_MAE_pct_points": 6.22546747447042
+  },
+  "baseline": {
+    "description": "Two-parameter Hill endpoint baseline, top100 bottom0; same three training doses, no time dynamics",
+    "IC50_nM": 0.5794330932901184,
+    "slope": 1.2568201427247392,
+    "rows": [
+      {
+        "dose_nM": 0.316227766,
+        "observed_pct": 68.1547619047619,
+        "predicted_pct": 66.21596254691579,
+        "split": "train",
+        "hill_baseline_pct": 68.1595660881742
+      },
+      {
+        "dose_nM": 1.0,
+        "observed_pct": 42.26190476190476,
+        "predicted_pct": 35.58814812468479,
+        "split": "holdout",
+        "hill_baseline_pct": 33.495619802259
+      },
+      {
+        "dose_nM": 3.16227766,
+        "observed_pct": 10.613095238095246,
+        "predicted_pct": 14.88407231182325,
+        "split": "train",
+        "hill_baseline_pct": 10.594750116746111
+      },
+      {
+        "dose_nM": 10.0,
+        "observed_pct": 1.8333333333333408,
+        "predicted_pct": 7.610511645054215,
+        "split": "holdout",
+        "hill_baseline_pct": 2.7125299075791416
+      },
+      {
+        "dose_nM": 100.0,
+        "observed_pct": -0.2976190476190476,
+        "predicted_pct": 4.889984828834573,
+        "split": "train",
+        "hill_baseline_pct": 0.15410888560776592
+      }
+    ],
+    "train_MAE_pct_points": 0.15829241266275093,
+    "holdout_MAE_pct_points": 4.82274076694578
+  },
+  "numerical_verification": {
+    "baseline_sensitivity": [
+      {
+        "predose_days": 2,
+        "dose_nM": 1.0,
+        "pERK_pct_mean": 33.06284140209257
+      },
+      {
+        "predose_days": 2,
+        "dose_nM": 10.0,
+        "pERK_pct_mean": 7.195856764294493
+      },
+      {
+        "predose_days": 4,
+        "dose_nM": 1.0,
+        "pERK_pct_mean": 35.58814812468479
+      },
+      {
+        "predose_days": 4,
+        "dose_nM": 10.0,
+        "pERK_pct_mean": 7.610511645054215
+      },
+      {
+        "predose_days": 8,
+        "dose_nM": 1.0,
+        "pERK_pct_mean": 35.97564830348177
+      },
+      {
+        "predose_days": 8,
+        "dose_nM": 10.0,
+        "pERK_pct_mean": 7.771152466390516
+      }
+    ],
+    "solver_max_state_absolute_difference": 6.619444548050524e-09,
+    "solver_max_pERK_absolute_difference": 2.6973215327963374e-13,
+    "nonnegative": true
+  },
+  "single_dose_unfitted": {
+    "description": "Published 20 parameter sets unchanged, full PK plus binding/cycling/feedback; single oral dose to 20g mouse, MW from authors script; day units; 4-day predose baseline; simultaneous no-drug reference; no fitting to Figure3",
+    "baseline_days": 4,
+    "molecular_weight": 747.85,
+    "body_weight_kg": 0.02,
+    "rows": [
+      {
+        "dose_mg_kg": 10.0,
+        "time_h": 2,
+        "pERK_pct_mean": 81.80579772547368,
+        "RAS_GTP_pct_mean": 77.50637852364841,
+        "plasma_ng_ml": 1083.376939110203,
+        "tumor_ng_ml": 231.43689009876113
+      },
+      {
+        "dose_mg_kg": 10.0,
+        "time_h": 4,
+        "pERK_pct_mean": 50.2853144046902,
+        "RAS_GTP_pct_mean": 37.50560437022985,
+        "plasma_ng_ml": 738.3157440918511,
+        "tumor_ng_ml": 380.3191234604632
+      },
+      {
+        "dose_mg_kg": 10.0,
+        "time_h": 6,
+        "pERK_pct_mean": 37.890161252049445,
+        "RAS_GTP_pct_mean": 17.083356257862327,
+        "plasma_ng_ml": 391.66031596460573,
+        "tumor_ng_ml": 397.9302358778697
+      },
+      {
+        "dose_mg_kg": 10.0,
+        "time_h": 24,
+        "pERK_pct_mean": 64.42007519246846,
+        "RAS_GTP_pct_mean": 21.77196625088065,
+        "plasma_ng_ml": 2.913190478929514,
+        "tumor_ng_ml": 15.126581072611254
+      },
+      {
+        "dose_mg_kg": 10.0,
+        "time_h": 48,
+        "pERK_pct_mean": 107.4046899448695,
+        "RAS_GTP_pct_mean": 59.5581701276643,
+        "plasma_ng_ml": 0.39871256943017347,
+        "tumor_ng_ml": 0.21763753527505045
+      },
+      {
+        "dose_mg_kg": 30.0,
+        "time_h": 2,
+        "pERK_pct_mean": 60.61181244079181,
+        "RAS_GTP_pct_mean": 53.10340062820647,
+        "plasma_ng_ml": 3250.1367052233436,
+        "tumor_ng_ml": 760.6483221182928
+      },
+      {
+        "dose_mg_kg": 30.0,
+        "time_h": 4,
+        "pERK_pct_mean": 27.357616364303404,
+        "RAS_GTP_pct_mean": 11.391953769466815,
+        "plasma_ng_ml": 2214.9998336697195,
+        "tumor_ng_ml": 1392.2832618355706
+      },
+      {
+        "dose_mg_kg": 30.0,
+        "time_h": 6,
+        "pERK_pct_mean": 27.537683233481793,
+        "RAS_GTP_pct_mean": 2.7764683880911205,
+        "plasma_ng_ml": 1175.0887675101662,
+        "tumor_ng_ml": 1512.3586672678744
+      },
+      {
+        "dose_mg_kg": 30.0,
+        "time_h": 24,
+        "pERK_pct_mean": 52.96013932389347,
+        "RAS_GTP_pct_mean": 9.644079741258372,
+        "plasma_ng_ml": 8.773502106051263,
+        "tumor_ng_ml": 89.15354416789738
+      },
+      {
+        "dose_mg_kg": 30.0,
+        "time_h": 48,
+        "pERK_pct_mean": 108.57491069377208,
+        "RAS_GTP_pct_mean": 48.55284877576023,
+        "plasma_ng_ml": 1.196682458623732,
+        "tumor_ng_ml": 0.814685091143958
+      }
+    ],
+    "elapsed_s": 3.015439987182617
+  },
+  "source_sha256": {
+    "asp-code.zip": "c0345861f8614881a512610faa726e0f8ab70c64ed5b41cf934d3b8c928e3b3a",
+    "asp-table2.xlsx": "de29a3a7f00be07e39251837266606598ad345c100a71ea23e9142db217e70eb",
+    "asp-article.xml": "5d754952d976cae845a353c269ff0bc9340371c4be6c5fef77b45599682861df",
+    "asp-supp.docx": "edf7630c8c95eb26ee3c30404beaa901bfa01c481a81311a0d3cbb9d1d45adf7",
+    "asp-fig5-correct.jpg": "d145605ca438141d1ea1738327a9bf669a7a4d939ed471c3dd705dc3b4f2ee8b",
+    "kirouac-model.xml": "6f80575cf354fab2d4622baee64801a3e6026978ec507f2ac32e5d4c064f330c",
+    "kirouac-tables.xlsx": "d6c2efd07bbfc8e719c7eafa9440b743eaebad7313c8626ed3c57e6794a9048f"
+  },
+  "operational_code_changed": false,
+  "operational_hash_checks": {
+    "backend/ode_model.py": true,
+    "backend/stochastic.py": true,
+    "backend/g12d.py": true,
+    "molbind/cellular.py": true,
+    "data/models/g12d-cellular-series/model.joblib": true
+  }
+}

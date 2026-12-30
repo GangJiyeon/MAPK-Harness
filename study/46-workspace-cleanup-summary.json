@@ -1,0 +1,40 @@
+{
+  "protected_before": {
+    "backend/ode_model.py": "a6e6eb98437333af358b4e555a08539d306d704908b74d034f3ad633c4e61e52",
+    "backend/stochastic.py": "24f5ae4014d1b1f01a6f43cb1cbe5cf17619aa7971a464c4b99e1b1bb8ad41b8",
+    "backend/g12d.py": "6fb5d2c599c0d8033f62769ffc5a7bfe56be675e00c26f1993a2769ea6f5203e",
+    "backend/mek_experiment.py": "15defb2016e3c3d59c0528e04a4b2d8bc2848c5372a4e31ee2dd551be4af89dd",
+    "harness/g12d_pipeline.py": "5d6755baa31d5cb17f99ea8bc42dd9eaed2bdc6a47fdf1caefac5a27cc970899",
+    "harness/mek_comparison.py": "b5f428b1db75430f8daeaff613b1bafe10b1848148f6074f79aa0533297fd989",
+    "data/models/g12d-series/model.joblib": "ca42ca09a9b6e90da3c79a8ed94241ed3c81561a04ebae9167c60813a60298af",
+    "data/models/g12d-cellular-series/model.joblib": "b8aa70eec4ca5badb7931a4e7cdb7a38fd17152472adc27ba31d489f5c593342"
+  },
+  "protected_after": {
+    "backend/ode_model.py": "a6e6eb98437333af358b4e555a08539d306d704908b74d034f3ad633c4e61e52",
+    "backend/stochastic.py": "24f5ae4014d1b1f01a6f43cb1cbe5cf17619aa7971a464c4b99e1b1bb8ad41b8",
+    "backend/g12d.py": "6fb5d2c599c0d8033f62769ffc5a7bfe56be675e00c26f1993a2769ea6f5203e",
+    "backend/mek_experiment.py": "15defb2016e3c3d59c0528e04a4b2d8bc2848c5372a4e31ee2dd551be4af89dd",
+    "harness/g12d_pipeline.py": "5d6755baa31d5cb17f99ea8bc42dd9eaed2bdc6a47fdf1caefac5a27cc970899",
+    "harness/mek_comparison.py": "b5f428b1db75430f8daeaff613b1bafe10b1848148f6074f79aa0533297fd989",
+    "data/models/g12d-series/model.joblib": "ca42ca09a9b6e90da3c79a8ed94241ed3c81561a04ebae9167c60813a60298af",
+    "data/models/g12d-cellular-series/model.joblib": "b8aa70eec4ca5badb7931a4e7cdb7a38fd17152472adc27ba31d489f5c593342"
+  },
+  "calculations_unchanged": true,
+  "automated_checks": {
+    "python": 75,
+    "javascript": 27
+  },
+  "actual_browser_checks": [
+    "initial_followup_hidden",
+    "basic_10nM_0.19_percent",
+    "followup_opens_after_result",
+    "input_change_invalidates_followup",
+    "1000nM_13.56_percent",
+    "harness_in_details_12_of_12",
+    "CCO_rejected",
+    "default_recovery"
+  ],
+  "observed_javascript_errors": 0,
+  "live_gemini_calls": 0,
+  "readme_archive": "docs/archive/readme-before-workspace-cleanup.md"
+}

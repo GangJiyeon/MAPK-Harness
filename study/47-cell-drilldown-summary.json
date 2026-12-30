@@ -1,0 +1,37 @@
+{
+  "protected_before": {
+    "backend/ode_model.py": "a6e6eb98437333af358b4e555a08539d306d704908b74d034f3ad633c4e61e52",
+    "backend/stochastic.py": "24f5ae4014d1b1f01a6f43cb1cbe5cf17619aa7971a464c4b99e1b1bb8ad41b8",
+    "backend/g12d.py": "6fb5d2c599c0d8033f62769ffc5a7bfe56be675e00c26f1993a2769ea6f5203e",
+    "backend/mek_experiment.py": "15defb2016e3c3d59c0528e04a4b2d8bc2848c5372a4e31ee2dd551be4af89dd",
+    "data/models/g12d-cellular-series/model.joblib": "b8aa70eec4ca5badb7931a4e7cdb7a38fd17152472adc27ba31d489f5c593342"
+  },
+  "protected_after": {
+    "backend/ode_model.py": "a6e6eb98437333af358b4e555a08539d306d704908b74d034f3ad633c4e61e52",
+    "backend/stochastic.py": "24f5ae4014d1b1f01a6f43cb1cbe5cf17619aa7971a464c4b99e1b1bb8ad41b8",
+    "backend/g12d.py": "6fb5d2c599c0d8033f62769ffc5a7bfe56be675e00c26f1993a2769ea6f5203e",
+    "backend/mek_experiment.py": "15defb2016e3c3d59c0528e04a4b2d8bc2848c5372a4e31ee2dd551be4af89dd",
+    "data/models/g12d-cellular-series/model.joblib": "b8aa70eec4ca5badb7931a4e7cdb7a38fd17152472adc27ba31d489f5c593342"
+  },
+  "calculations_unchanged": true,
+  "checks": {
+    "python": 75,
+    "javascript": 29
+  },
+  "actual_click": {
+    "cell": 4,
+    "mek_nM": 293.0,
+    "time_min": 22.5,
+    "control_erk_nM": 139.89,
+    "treated_erk_nM": 138.4
+  },
+  "same_cell_after_time_change": {
+    "time_min": 23.0,
+    "control_erk_nM": 126.76,
+    "treated_erk_nM": 125.29
+  },
+  "return_preserved_time_and_selection": true,
+  "observation_tabs_removed": true,
+  "cell_selection_uses_existing_ode_states": true,
+  "gemini_calls": 0
+}

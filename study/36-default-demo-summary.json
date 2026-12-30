@@ -1,0 +1,153 @@
+{
+  "molecular": {
+    "target": "KRAS G12C",
+    "atoms": 77,
+    "vqe": [
+      -2340.5502222363,
+      -2340.5502222363,
+      -2340.5502222363
+    ],
+    "classical": [
+      {
+        "electrons": 12,
+        "energy_hartree": -2340.5416075423295,
+        "orbitals": 7
+      },
+      {
+        "electrons": 12,
+        "energy_hartree": -2340.5502222363,
+        "orbitals": 8
+      },
+      {
+        "electrons": 12,
+        "energy_hartree": -2340.5765748242147,
+        "orbitals": 10
+      }
+    ],
+    "scope": {
+      "active_space_converged": false,
+      "chemical_accuracy_established": false,
+      "drives_mapk": false,
+      "ic50_from_energy": false,
+      "live_calculation": false,
+      "quantum_hardware": false
+    }
+  },
+  "inputs": {
+    "activity_kind": "assumed",
+    "dose_nM": 10,
+    "duration_min": 120,
+    "ic50_nM": 10,
+    "label": "Sotorasib · 신호 억제 가정",
+    "mek_max": 1.2,
+    "mek_min": 0.8,
+    "mek_scale": 1,
+    "omega": 1,
+    "repeats": 20,
+    "seed": 42,
+    "source": "G12C 분자 구조 사례와 별도인 사용자 가정 · 전자 에너지에서 환산하지 않음"
+  },
+  "drive": 0.5,
+  "computation": {
+    "completed_repeats": 20,
+    "elapsed_s": 3.652,
+    "event_limit": 2000000,
+    "events": 467691
+  },
+  "baselineOdeReduction": 0.15309632018195163,
+  "proteinSDPercentagePoints": 0.09279035972707166,
+  "reactionSDPercentagePoints": 5.38917884463877,
+  "reactionMeanReduction": 0.17109846154785718,
+  "groups": [
+    {
+      "cell": 1,
+      "mek_nM": 248,
+      "reduction": 0.15209336495074355
+    },
+    {
+      "cell": 2,
+      "mek_nM": 263,
+      "reduction": 0.15251935008622686
+    },
+    {
+      "cell": 3,
+      "mek_nM": 278,
+      "reduction": 0.1524439572162879
+    },
+    {
+      "cell": 4,
+      "mek_nM": 293,
+      "reduction": 0.1532130061303164
+    },
+    {
+      "cell": 5,
+      "mek_nM": 308,
+      "reduction": 0.1533377818939794
+    },
+    {
+      "cell": 6,
+      "mek_nM": 323,
+      "reduction": 0.15430946828465686
+    },
+    {
+      "cell": 7,
+      "mek_nM": 338,
+      "reduction": 0.1545594618275664
+    },
+    {
+      "cell": 8,
+      "mek_nM": 352,
+      "reduction": 0.15453374055741032
+    }
+  ],
+  "intermediate": {
+    "minutes": 30,
+    "cell": "가상 세포 1 · MEK 248.0 nM",
+    "before": {
+      "mos": "49.5%",
+      "mek": "37.0%",
+      "erk": "54.7%"
+    },
+    "after": {
+      "mos": "17.1%",
+      "mek": "32.5%",
+      "erk": "98.1%"
+    },
+    "explanation": "선택한 가상 세포의 120분 누적 ERK 활성은 무처리 기준보다 15.2% 낮게 계산됐습니다. 현재 색은 선택 시점의 순간 활성이라 누적 결과와 다르게 보일 수 있습니다."
+  },
+  "end": {
+    "minutes": 120,
+    "cell": "가상 세포 1 · MEK 248.0 nM",
+    "before": {
+      "mos": "21.4%",
+      "mek": "42.8%",
+      "erk": "98.8%"
+    },
+    "after": {
+      "mos": "2.0%",
+      "mek": "0.0%",
+      "erk": "58.3%"
+    },
+    "explanation": "선택한 가상 세포의 120분 누적 ERK 활성은 무처리 기준보다 15.2% 낮게 계산됐습니다. 현재 색은 선택 시점의 순간 활성이라 누적 결과와 다르게 보일 수 있습니다."
+  },
+  "eighth": {
+    "minutes": 120,
+    "cell": "가상 세포 8 · MEK 352.0 nM",
+    "before": {
+      "mos": "39.0%",
+      "mek": "32.0%",
+      "erk": "93.9%"
+    },
+    "after": {
+      "mos": "2.1%",
+      "mek": "0.0%",
+      "erk": "55.7%"
+    },
+    "explanation": "선택한 가상 세포의 120분 누적 ERK 활성은 무처리 기준보다 15.5% 낮게 계산됐습니다. 현재 색은 선택 시점의 순간 활성이라 누적 결과와 다르게 보일 수 있습니다."
+  },
+  "replay": {
+    "advancedToFrame": 3,
+    "pauseStable": true
+  },
+  "errors": []
+}

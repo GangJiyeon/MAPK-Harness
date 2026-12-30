@@ -1,0 +1,50 @@
+{
+  "popLayout": {
+    "leftWidth": 1006,
+    "rightWidth": 352,
+    "separated": true,
+    "width": 1440,
+    "documentWidth": 1440
+  },
+  "pop": {
+    "status": "계산 완료 · 30개 가상 세포의 짝지은 조건 비교",
+    "visible": true,
+    "count": 30,
+    "median": 0.15369481690429854
+  },
+  "inside": "세포 30 · MEK 총량 322.0 nM · ERK-PP 288.45 nM (96.1%)",
+  "replay": {
+    "frame": "0",
+    "paused": "false"
+  },
+  "injectedNetworkFailure": "계산 실패 · 서버에 연결할 수 없습니다. 다시 시도해 주세요.",
+  "staleResponse": "계산 중 입력이 바뀌었습니다. 새 조건을 적용해 주세요.",
+  "predLayout": {
+    "leftWidth": 1006,
+    "rightWidth": 352,
+    "separated": true,
+    "width": 1440,
+    "documentWidth": 1440
+  },
+  "structure": {
+    "rotated": true,
+    "flat": true,
+    "space": true
+  },
+  "invalidSmiles": "분자 구조를 읽을 수 없어요. SMILES를 확인해 주세요.",
+  "predMobile": {
+    "leftWidth": 358,
+    "rightWidth": 358,
+    "separated": false,
+    "width": 390,
+    "documentWidth": 390
+  },
+  "popMobile": {
+    "leftWidth": 358,
+    "rightWidth": 358,
+    "separated": false,
+    "width": 390,
+    "documentWidth": 390
+  },
+  "javascriptErrors": []
+}

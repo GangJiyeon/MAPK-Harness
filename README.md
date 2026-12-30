@@ -1,212 +1,146 @@
 # MAPK-Harness
 
-> **Why do pancreatic cancer cells respond differently to KRAS G12D inhibitors, even when they carry the same mutation and receive the same drug exposure?**
+A web experiment workspace for **KRAS G12D cellular-activity prediction and conditional MAPK response comparisons**.
 
-MAPK-Harness studies variation in drug response at two levels.
+The original question is why responses to KRAS-targeted treatment can differ between cells, motivated by pancreatic cancer. The implemented prototype combines a restricted cellular RF predictor, a published MAPK ODE, reduced Gillespie simulation, a virtual population and bounded LLM/tool checks. The RF assay uses **AGS cells**; the project has not reproduced pancreatic-cancer drug responses or established the causes of real cell-to-cell variation.
 
-- **Genetic variation.** How does the activity of the same compound differ across KRAS variants and wild-type KRAS?
-- **Non-genetic variation.** With KRAS genotype and drug exposure held constant, how much of the difference in ERK suppression can variation in signaling protein abundance explain?
+**Current status:** existing implementation retained; this iteration closed with the drug-to-signal connection unresolved. The app still passes the RF prediction through an **uncalibrated adapter**. Successful execution does not establish that a compound produces the simulated response. Documentation cleanup has not disabled or scientifically validated this connection. No switch to the separately investigated ASP2453 or HeLa models has been adopted. [Scope decision](docs/adr/ADR-014-current-scope-closure.md).
 
-The engineering question is how reliably an LLM agent can use molecular and
-simulation tools to select compounds, trace the evidence behind each choice
-and detect faulty results under a fixed evaluation budget.
+## User workflow
 
-## Project structure
+1. **Input:** choose an example or enter a supported SMILES and concentration.
+2. **Simulate:** apply the assumed connection and run ODE/Gillespie calculations. Interpret the output as conditional on that connection, not as experimentally validated drug action.
+3. **Inspect:** click a virtual cell to open its intracellular signals in the same observation area. Selection pauses playback; returning to the population preserves the selected cell and time. Read instantaneous activity separately from accumulated signal change.
 
-| Stage | Research question | Method |
+After a result is available, **additional comparison** opens an optional Gemini-assisted request to fix MEK abundance across the population. Opening the panel makes no API call. A plan request uses one call; numerical inputs remain server-controlled and calculation starts after explicit application.
+
+The workspace uses a population→cell drilldown without observation tabs. Input-molecule details are opened beside the SMILES field. The reference assumption stays visible; prediction evidence, harness checks, time curves and numerical settings remain in details. Molecular inspection includes generated 2D/3D structures and a separate representative quantum benchmark. [Interaction checks](study/47-cell-drilldown.md).
+
+## Calculation flow
+
+```mermaid
+flowchart LR
+    A[Compound SMILES + concentration] --> B[AGS 3h cellular pERK IC50 RF]
+    B -. Unvalidated adapter .-> C[Assumed upstream inhibition]
+    C --> D[MEK abundance variation: ODE]
+    C --> E[Fixed MEK: Gillespie repeats]
+    D --> F[AUC reduction and variability comparison]
+    E --> F
+```
+
+The result panel separates **RF prediction**, the **uncalibrated connection assumption**, and the **conditional simulation output**. Population colors and intracellular maps share the instantaneous ERK-PP/total-ERK scale; displayed cell count, size and positions stay fixed. The population scene represents eight MEK-level ODE calculations, while stochastic repeats remain in the detailed report. [Display mapping and browser checks](study/57-evidence-ui.md).
+
+The ODE population and fixed-MEK stochastic repeats are **two isolated model experiments**. Their standard deviations are not additive causal contributions.
+
+RF predictions, ODE/SSA outputs and execution-contract checks have different evidence. They do not collectively establish end-to-end pharmacological validity.
+
+## Intrinsic and extrinsic variability
+
+Intrinsic variability is represented by stochastic reaction events at fixed initial molecule counts. Extrinsic variability is represented by assumed cell-to-cell MEK abundance differences relative to the modeled reaction system. This does not imply that differences in extracellular environments have been reproduced.
+
+The app supports controlled comparisons **inside the assumed model**. It has not identified the causes or their relative contributions in real cells. Fixing MEK leaves stochastic variability; the separate mixed-versus-fixed comparison did not establish a consistent variance difference. These findings do not establish absence of a biological MEK effect.
+
+This version retains the existing implementation and defers model replacement. [Whole-project overview and completion scope](study/55-project-overview.md).
+
+## Evidence and assumptions
+
+| Part | Basis | Scope |
 |---|---|---|
-| 1. Molecular activity | How strongly does a compound inhibit KRAS G12D in biochemical assays? | SMILES, Random Forest and graph convolutional networks |
-| 2. MAPK signaling | How does a given level of inhibition change ERK phosphorylation over time? | Ordinary differential equations (ODEs) |
-| 3. Virtual cell populations | How does the response vary among cells with different protein abundances? | Paired treated and untreated simulations |
-| 4. Sensitivity and validation | Which proteins most influence the magnitude and duration of ERK suppression? | Sensitivity analysis, conservation and numerical stability checks |
-| 5. LLM agent harness | How reliably can an agent identify selective candidates and detect tool failures? | Equal-budget search comparisons and fault injection |
+| Cellular RF | 84 same-scaffold compounds, US11453683 / assay10844_2, AGS 3h pERK/GAPDH | Within-series cellular IC50 estimation; no independent external validation |
+| ODE | Kholodenko2000, BioModels BIOMD0000000010 | Reduced Mos–MEK–ERK cascade; rates and original reference checked against SBML/COPASI |
+| Gillespie | Direct SSA on the specified reduced reaction system | Exact event simulation of that chosen jump process; microscopic reaction noise and molecule-count scale not experimentally validated |
+| RF-to-signal connection | Reference multiplier1, slope1 | Explicitly uncalibrated cellular-endpoint-to-upstream mapping |
+| Virtual population | MEK-total variation and repeated stochastic runs | Assumed MEK distribution and molecule-count scale |
+| Harness | Code checks of inputs, provenance, numerical outputs and preserved comparison conditions | Execution-contract validation |
+| Molecular/VQE detail | Representative G12D contact cluster and classical/ideal-statevector comparison | Auxiliary calculation; no quantum advantage, validated binding energy or energy-to-IC50/ODE conversion established |
 
-**Scope of the results.** The experiments below cover stage 1 and a separate
-G12D–wild-type selectivity analysis. Translating biochemical potency into MAPK
-inhibition requires assumptions about drug exposure and mechanism. No cellular
-simulation or agent evaluation results are reported here.
-
-**Quantum chemistry** is a separate molecular-scale research question. How
-closely can a variational quantum eigensolver (VQE) reproduce a classical
-reference energy for H₂ or LiH at the same geometry and basis set?
-
-## Molecular activity and selectivity
-
-The local Flask app estimates G12D biochemical pIC50 from SMILES and converts
-it to IC50 in nM. It displays training-set similarity, known input collisions
-and interactive 2D and 3D molecular views.
-
-[Evaluation results](#results) · [Run locally](#reproduce) · [Decision log](docs/DEVELOPMENT_LOG.md) · [Study notes](study/README.md)
-
-## Data
-
-[BindingDB release 202611](docs/adr/ADR-000-data-availability.md) provided
-3,243,660 measurements. The extraction retained 30,278 KRAS target records.
-The G12D filter excluded complexes, required an exact positive IC50 and
-retained pIC50 ≤ 10, leaving 3,881 measurements for assay review.
-
-### Reviewed datasets (v2)
-
-The original classifier matched `perk` inside `PerkinElmer`, assigning some
-biochemical assays to the cellular group. The [assay review](study/01-assay-review.md)
-introduced word boundaries and assay-specific rules. Records with conflicting
-variant annotations, covalent labeling or unresolved mechanisms were excluded
-from training.
-
-| Dataset | Measurements | Aggregated rows | Scaffolds | Patents | Mean pIC50 |
-|---|---:|---:|---:|---:|---:|
-| Binding | 1,484 | 1,221 | 421 | 8 | 7.41 |
-| Nucleotide exchange | 483 | 414 | 163 | 9 | 8.49 |
-| **Biochemical (binding + exchange)** | **1,967** | **1,635** | **583** | **17** | **7.68** |
-| Cellular | 444 | 437 | 97 | 1 | 7.07 |
-| Mixed (biochemical + cellular) | 2,411 | 2,072 | 585 | 18 | 7.55 |
-
-[Dataset construction](notebooks/08_build_datasets.py) takes the median pIC50
-within each combination of ligand InChIKey, SMILES, patent, assay class and
-assay ID. The biochemical training table contains 1,634 distinct canonical
-structures. Its target mixes two assay mechanisms, with no assay ID as input.
-
-### G12D–WT selectivity
-
-The [selectivity analysis](notebooks/14_mutation_pipeline.py) pairs median
-exchange-assay measurements by InChIKey for 120 compounds.
+Reference connection:
 
 ```text
-selectivity = pIC50(G12D) − pIC50(WT)
-range −1.55 to 2.42, median 1.43, sample SD 0.76, 3 negative values
+drive = 1 / (1 + dose_nM / predicted_cellular_IC50_nM)
 ```
 
-The Pearson correlation between G12D potency and selectivity was 0.041.
-The two top-five lists had no compounds in common. The current predictor
-estimates G12D potency only. WT activity requires separate evidence.
+It assumes that cellular pERK IC50 equals the model's upstream half-inhibition concentration. That relationship has not been experimentally calibrated. The RF endpoint is measured after **3 hours**; the default simulation summarizes **120-minute ERK AUC**. A 50% change in upstream input does not imply a 50% decrease in ERK output.
 
-## Results
+The measured IC50 comes from a four-parameter concentration-response fit. Without the fitted top and bottom, its midpoint cannot automatically be equated to 50% of untreated signal. A previous 3-hour endpoint inversion found **multiple half-response crossings** in the oscillatory ODE and was rejected; solving for one multiplier does not validate or uniquely identify the connection. [Connection audit](study/41-g12d-bridge.md).
 
-### RF G and GCN on v2
+The no-drug reference retains upstream stimulation and may oscillate. Scene colors represent instantaneous activity. AUC reduction summarizes the selected time window. Cell death, tumor shrinkage and patient response are outside the implemented output.
 
-The [nested evaluation](study/01-nested-g.md) grouped rows by Murcko scaffold.
-Each outer fold held out 327 rows. Three inner folds selected among four RF
-settings or chose the training epoch for one GCN architecture. Both models
-used the same outer test rows. The table reports means across five folds.
+[ODE source audit](study/42-ode-baseline-audit.md) · [Cellular RF evaluation](study/43-cellular-rf.md) · [Connection sensitivity](study/44-bridge-sensitivity.md).
 
-| Model | R² | MAE | RMSE | Spearman ρ | Precision@10 | Recall@10 | EF@10 |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| RF G | 0.628 | 0.575 | 0.777 | 0.788 | 76% | 22.4% | 7.32 |
-| GCN | 0.565 | 0.653 | 0.843 | 0.752 | 52% | 15.4% | 5.04 |
+## Evaluated results
 
-MAE and RMSE use pIC50 units. Each fold defined hits by measured pIC50 at
-or above the 33rd-highest value, including ties (33–37 rows). RF G recovered
-7.6 hits per ten selections on average. EF compares the hit rate with random
-selection. The app reads the saved [regression](study/02-compare.csv) and
-[ranking](study/02-ranking.csv) results for K = 10 and 33.
+- Cellular RF: five shuffled five-fold split seeds, mean R² **0.708**, MAE **0.468 pIC50**, Spearman **0.780**. Repeated evaluations reuse data.
+- Neighbor-cluster holdout within the same series: R² **0.647**, MAE **0.539 pIC50**.
+- Known examples use held-out predictions; supported new structures use the full84-compound fit. Domain filters are engineering boundaries, not calibrated confidence.
+- Exploratory connection sensitivity: multiplier0.1–10 and slope0.5–2. The primary25-point grid retained stochastic variability after fixing MEK. A consistent reduction in total population variance was not established. These ranges are exploratory assumptions, not measured bounds.
+- RF error propagation: for the same84 compounds at1,000nM, replacing measured cellular IC50 with held-out RF predictions changed the model's AUC-reduction output by a median **3.06 percentage points**, with a maximum **97.72 points**. Both calculations use the same assumed adapter; this is an input-error propagation test, not comparison with measured ERK AUC. [Results](study/48-rf-error-propagation.md).
+- The primary fixed-versus-mixed MEK comparison already used **1× predicted cellular IC50**, not only10nM. The original comparison and one independent seeded repeat both left the variance difference unresolved. This does not establish absence of a MEK effect in real cells. [Closeout evidence](study/51-current-scope-closure.md).
 
-RF G achieved higher R² in all five folds and was selected for the app.
-Its 4,102 features combine 2,048 chiral Morgan bits at radius 2, 2,048
-stereo-specific features through radius 5 and six molecular descriptors.
-[Final training](molbind/train.py) used all 1,635 rows, 300 trees,
-`max_features=0.1`, `min_samples_leaf=1` and seed 42. The reported metrics
-come from held-out predictions, separate from this full-data fit.
+[Main integration and live checks](study/45-cellular-main.md) · [UI organization and verification](study/46-workspace-cleanup.md).
 
-### Earlier experiments
+These RF scores are within-series cross-validation results, not external validation. The numerical model checks establish implementation agreement, not AGS-specific dynamics. No measured single-cell response distribution is available to validate the simulated intrinsic/extrinsic variability.
 
-The original 652-row biochemical baseline averaged R² 0.392 on shuffled
-scaffold splits and 0.600 on random splits across five seeds. The [RF experiments](study/01-experiment.md)
-explored fingerprint size, stereochemistry and tree settings. Both the data
-and evaluation protocol changed before the v2 comparison. On shared evaluation
-rows, fixed model F scored 0.5200 with v1 and 0.5216 with v2 training data.
-See the [matched comparison](study/01-assay-review.md) for the split details.
+## Engineering behavior
 
-## Limitations
+- Server-derived activity; client overrides of IC50 or bridge parameters rejected.
+- Unsupported structures rejected before simulation.
+- Previous results and follow-up plans invalidated when inputs change.
+- Numerical failures and calculation-budget failures reported without partial success.
+- Seeded repeatability, conservation checks and downloadable calculation reports.
+- Main RF-to-input harness:12 checks. RF-backed MEK follow-up:12 checks. Gemini classifies the supported request; code performs calculations and generates the report.
+- The separate CLI harness has model-info and simulation tools, bounded calls, synthetic faults and offline baselines. A live Gemini normal task completed; the guarded four-fault comparison did **not** fully complete because of provider errors and API-call limits. Offline checks are not a live-LLM success rate. [Recorded outcomes](study/38-harness-guards.md).
 
-- Scaffold separation allows shared patent sources. The [external data audit](study/01-external.md)
-  identified overlap with existing KRAS data. Independent external validation
-  and patent-held-out evaluation remain open.
-- [Four stereoisomer pairs](study/01-stereo-audit.md) still produce identical
-  RF inputs. Examples 325 and 326 differ 24.75-fold in measured IC50.
-- Maximum Tanimoto similarity describes structural proximity. Individual
-  prediction errors have yet to be calibrated against similarity.
-- Biochemical potency alone cannot establish cellular ERK suppression,
-  patient response or clinical safety.
+## Run locally
 
-## Reproduce
+Development environment: Python3.11. Local datasets and trained model binaries are excluded from Git. A clean checkout requires these artifacts to be prepared before running the main workspace:
 
-### Prepare the local data
+- `data/models/g12d-series/model.joblib` — parent series and preserved binding model.
+- `data/models/g12d-cellular-series/model.joblib` — main cellular predictor.
 
-Run from the repository root. The development environment used Python 3.11.14.
-Raw data, processed tables and trained weights are excluded from Git.
-Place the three extracted BindingDB 202611 files in `data/raw/` with these names:
-
-- `BindingDB_All.tsv`
-- `BindingDB_rsid_eaids.tsv`
-- `BindingDB_Assays.tsv`
-
-```bash
+```sh
 python3.11 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-mkdir -p data/processed
-python notebooks/02_extract_kras.py
-python notebooks/03_classify.py
-python notebooks/05_patent_check.py
-python notebooks/06_assay_join.py
-python notebooks/07_assay_classify.py
-python notebooks/08_build_datasets.py
+.venv/bin/python -m pip install -r requirements.txt
+# After preparing the local model artifacts:
+.venv/bin/python -m flask --app backend.main run --host 127.0.0.1 --port 5051
 ```
 
-### Train and run the app
+Open [the experiment workspace](http://127.0.0.1:5051/stochastic).
 
-```bash
-python -m molbind.train
-python -m unittest discover -s tests -v
-python -m backend.main
+To rebuild the models, first prepare the audited binding and cellular tables in `data/processed/v4_candidate/`; see the [source audit](study/11-source-audit.md). Then run:
+
+```sh
+.venv/bin/python -m notebooks.56_g12d_series
+.venv/bin/python -m notebooks.57_g12d_cellular_rf
 ```
 
-Training writes `model_g.joblib` and `model_g.json` under `data/processed/v2/`.
-With a trusted local model already present, start with the last command.
-Open [the Flask app](http://127.0.0.1:5050/). Flask serves the UI directly.
-The separate Vite starter in `frontend/` is unused.
+Basic prediction and simulation run without an LLM key. Optional Gemini configuration is documented in [harness/README.md](harness/README.md) and [.env.example](.env.example). Keep API keys in the local `.env` file.
 
-Both POST endpoints accept JSON with a single `smiles` string.
+## Verify
 
-| Endpoint | Output |
-|---|---|
-| `/api/predict` | pIC50, IC50 in nM, canonical SMILES, training membership, similarity, stereo collision flag and model ID |
-| `/api/conformer` | Elements, coordinates, bonds and generation method |
-
-The [viewer](study/01-serving.md) supports rotation, zoom, hydrogen display
-and reset. RDKit generates one possible conformer with ETKDGv3 and attempts
-MMFF94 optimization when parameters are available. This structure is for
-display only. It does not establish a protein-bound pose. The app falls back
-to 2D when 3D generation is unavailable.
-
-### Rebuild the analysis tables
-
-After dataset preparation, run the selectivity analysis independently.
-Run scripts 26–28 in order to regenerate the comparison tables. Script 26
-expects the reviewed 1,635-row snapshot. Scripts 27 and 28 reuse saved
-outer-fold predictions and update the corresponding results in `study/`.
-
-```bash
-python notebooks/14_mutation_pipeline.py
-python notebooks/26_nested_g.py
-python notebooks/27_gcn_compare.py
-python notebooks/28_rank.py
+```sh
+.venv/bin/python -m unittest discover -s tests -v
+node --test tests/frontend_*.test.cjs
 ```
 
-The [external overlap audit](notebooks/22_external_overlap.py) requires a
-separate local JSON snapshot in `data/extcheck/`. It is optional for training
-and serving. See the [study index](study/README.md) for earlier experiments.
+The test suite uses local model/data artifacts, including preserved research models. Live Gemini calls are not required. Numerical implementation checks and input/output tests are separate from biological validation.
 
-## Research background
+The commands above are reproduction instructions, not a claim that the entire suite or live browser/API checks were rerun during this documentation-only closeout. Prior execution evidence retains its original scope and date.
 
-Two studies motivate the question about non-genetic variation. [Filippi et al.](https://pubmed.ncbi.nlm.nih.gov/27264188/)
-examined sources of variability in MEK–ERK signaling. A [study of heterogeneous EGF responses](https://pmc.ncbi.nlm.nih.gov/articles/PMC5130170/)
-examined differences in protein abundance. Their experimental settings differ
-from KRAS G12D inhibition in pancreatic cancer.
+## Molecular and quantum detail
 
-## Citation
+A representative KRAS G12D–MRTX1133 structure, PDB7RPZ, supports a small18-atom capped contact benchmark. Classical active-space and ideal VQE/statevector calculations are compared on the same Hamiltonian. The selected cluster, protonation and active space remain approximations. Electronic energies do not supply RF predictions or signaling parameters. [Reproduction and limits](experiments/g12d/README.md).
 
-Gilson MK, Liu T, Baitaluk M, Nicola G, Hwang L, Chong J. BindingDB in 2015: A
-public database for medicinal chemistry, computational chemistry and systems
-pharmacology. *Nucleic Acids Research* 44:D1045–D1053.
-doi:[10.1093/nar/gkv1072](https://doi.org/10.1093/nar/gkv1072)
+## Preserved research and decisions
+
+Earlier models, data audits and design decisions remain available:
+
+- Previous100-compound binding RF: `POST /api/archive/series/predict`.
+- Earlier pooled v3 predictor: `/archive/predict`, `POST /api/archive/predict`.
+- Earlier Sotorasib G12C work: [experiments/sotorasib](experiments/sotorasib/); saved API at `GET /api/archive/molecular/sotorasib`.
+- [Study index](study/README.md), [decision records](docs/adr/), [development log](docs/DEVELOPMENT_LOG.md).
+- [README before this cleanup](docs/archive/readme-before-workspace-cleanup.md): preserved historical descriptions and reproduction instructions.
+- [README before scope closure](docs/archive/readme-before-scope-closure.md): snapshot before this evidence/limitations update.
+- [ASP2453 feasibility](study/49-drug-response-feasibility.md) and [HeLa experimental reproduction](study/50-hela-mapk-reproduction.md): separate investigations, not adopted replacements for the main application.
+
+The root README describes the retained prototype, not completion of the original biological objective. Earlier decisions and negative results remain intact. [Implemented/checked/unresolved inventory](study/51-current-scope-closure.md) · [Bounded follow-up for the existing connection](study/52-existing-bridge-followup.md).

@@ -1,0 +1,12 @@
+{
+  "checked_on": "2026-12-28",
+  "article_id": 17159271,
+  "source_api": "https://api.figshare.com/v2/articles/17159271",
+  "download": "https://ndownloader.figshare.com/files/31725684",
+  "filename": "jm1c01688_si_002.csv",
+  "sha256": "fec6feb980c5b5399b0a6764bd0a065d021d76248cca69fd4b94c6f12e05bbfe",
+  "rows": 43,
+  "kind": "compound-level affinity/IC50 summary; not a concentration/time-resolved pERK table",
+  "new_response_curve_obtained": false,
+  "scope": "recheck of a source already inspected in study44; no inference that all public or private data are absent"
+}

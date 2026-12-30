@@ -1,0 +1,95 @@
+{
+  "main_endpoint": "/api/predict: cellular_pERK_IC50",
+  "prediction": {
+    "canonical_smiles": "Fc1c(-c2cccc3cccc(CC(F)F)c23)ncc2c(N3CC4CCC(C3)N4)nc(OCC34CCCN3CCC4)nc12",
+    "cell_line": "AGS",
+    "cellular_ic50_nM": 1121.6821880403254,
+    "cellular_pic50": 5.950130176530877,
+    "domain_reasons": [],
+    "endpoint": "cellular_pERK_IC50",
+    "exposure_time_min": 180,
+    "in_domain": true,
+    "in_training": true,
+    "max_tanimoto": 0.8571428571428571,
+    "measured_cellular_pic50": 5.3655227298392685,
+    "model": "G12D-AGS3h-RF-1",
+    "prediction_source": "held_out_cross_validation",
+    "scope": "Same assay/scaffold candidate only; reported3h cellular IC50, not an upstream ODE input or full response curve.",
+    "simulation_compatible": false,
+    "target": "KRAS G12D"
+  },
+  "bridge": {
+    "cellular_ic50_nM": 1121.6821880403254,
+    "concentration_multiplier": 1.0,
+    "formula": "drive = 1 / (1 + (dose_nM / (concentration_multiplier * cellular_ic50_nM)) ** hill_slope)",
+    "hill_slope": 1.0,
+    "interpretation": "AGS3시간 세포 pERK IC50를 상류 반감농도와 같게 두는 기준 가정. 실험 보정값이 아님.",
+    "prediction_exposure_time_min": 180,
+    "status": "assumed_not_calibrated",
+    "upstream_half_inhibition_nM": 1121.6821880403254,
+    "version": "cellular-reference-bridge-1"
+  },
+  "simulation_inputs": {
+    "activity_kind": "assumed",
+    "dose_nM": 10.0,
+    "duration_min": 120.0,
+    "ic50_nM": 1121.6821880403254,
+    "label": "G12D · AGS3시간 세포 pERK RF",
+    "mek_max": 1.2,
+    "mek_min": 0.8,
+    "mek_scale": 1.0,
+    "omega": 1.0,
+    "repeats": 20,
+    "seed": 42,
+    "source": "RF G12D-AGS3h-RF-1 · held_out_cross_validation · AGS 3h pERK · 세포 종점→상류 연결 배율1·기울기1 가정"
+  },
+  "drive": 0.991163596895241,
+  "ode_auc_reduction": 0.001871970436294501,
+  "reaction_sd": 0.04441041360514371,
+  "protein_sd": 1.6571239521544923e-05,
+  "pipeline_evaluation": {
+    "checks": {
+      "accepted_domain": true,
+      "assay_context": true,
+      "assumed_link": true,
+      "bridge_value_preserved": true,
+      "cellular_endpoint": true,
+      "declared_prediction_source": true,
+      "expected_drive": true,
+      "explicit_reference_bridge": true,
+      "finite_positive_prediction": true,
+      "g12d_target": true,
+      "requested_dose_used": true,
+      "rf_value_used": true
+    },
+    "passed": true,
+    "scope": "AGS3h pERK RF provenance and explicit reference bridge only; upstream mapping and time dynamics remain uncalibrated."
+  },
+  "computation": {
+    "completed_repeats": 20,
+    "elapsed_s": 4.076,
+    "event_limit": 2000000,
+    "events": 516171
+  },
+  "original_model_and_solver_hashes": {
+    "backend/ode_model.py": "a6e6eb98437333af358b4e555a08539d306d704908b74d034f3ad633c4e61e52",
+    "backend/stochastic.py": "24f5ae4014d1b1f01a6f43cb1cbe5cf17619aa7971a464c4b99e1b1bb8ad41b8",
+    "data/models/g12d-series/model.joblib": "ca42ca09a9b6e90da3c79a8ed94241ed3c81561a04ebae9167c60813a60298af",
+    "data/models/g12d-cellular-series/model.joblib": "b8aa70eec4ca5badb7931a4e7cdb7a38fd17152472adc27ba31d489f5c593342"
+  },
+  "original_model_and_solver_unchanged": true,
+  "automated_checks": {
+    "python_passed": 75,
+    "javascript_passed": 25
+  },
+  "browser_checks": {
+    "basic_10nM": "passed; predicted IC50 1122nM; ODE AUC reduction0.19%",
+    "dose_changed_to_1000nM": "passed; old result hidden; same RF prediction; ODE AUC reduction13.56%",
+    "structure_view": "input 2D rendered",
+    "outside_series_CCO": "rejected; old results hidden",
+    "recovery_second_example": "passed; RF IC50 about1693nM; reduction0.12%",
+    "console_errors_after_completed_checks": 0,
+    "external_llm_calls": 0
+  },
+  "followup_verification": "Fake provider response in automated end-to-end test; RF and bridge retained, tampering rejected. No live Gemini call."
+}

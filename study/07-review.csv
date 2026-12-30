@@ -1,0 +1,22 @@
+BindingDB Reactant_set_id,ENTRYID_ASSAYID,examples,matched_example,endpoint,status,reason,ic50_nM,match
+1209866,10844_2,33|45,45,binding,keep,,5.5,unknown
+1209879,10844_2,179|278,278,binding,keep,,0.7,unknown
+1210055,10844_2,282|366,366,binding,keep,,0.5,unknown
+1210092,10844_2,156|158,158,binding,keep,,73.7,unknown
+1210219,10844_2,368|448,448,binding,keep,,130.0,unknown
+1210225,10844_2,283|451,451,binding,keep,,1.0,unknown
+1210303,10844_2,179|278,278,cellular,keep,,104.0,unknown
+1210304,10844_2,33|45,45,cellular,keep,,840.0,unknown
+1210409,10844_2,282|366,366,cellular,keep,,7.0,unknown
+1210416,10844_2,156|158,158,cellular,keep,,4222.0,unknown
+1210523,10844_2,283|451,451,cellular,keep,,78.3,unknown
+1314984,11445_1,96,,,hold,Example 96 mismatch; value consistent with 7,1867.0,unknown
+1314993,11445_1,481,,,hold,Example 481 censored; other patent 252 matches,0.4,unknown
+1315007,11445_1,480,,,hold,Example 480 censored; other patent 259 matches,0.8,unknown
+1315045,11445_1,179,,,hold,other patent alias 278 only,0.7,unknown
+1315053,11445_1,366,,,hold,other patent alias 282 only,0.7,unknown
+1315225,11445_1,448,,,hold,other patent alias 368 only,208.0,unknown
+1315236,11445_1,140,,,hold,duplicate 140; 5161 matches older patent; already represented,5161.0,unknown
+1315268,11445_1,158,,,hold,other patent alias 156 only,9.1,unknown
+1315369,11445_1,140,,,hold,duplicate 140; possible 440; identity unresolved,0.8,unknown
+1315407,11445_1,218,,,hold,Example 218: 1600 vs 1.6 nM,1.6,unknown

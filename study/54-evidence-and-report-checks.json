@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-28",
+  "before": [
+    {
+      "corrupted_field": "mean",
+      "incorrectly_passes": true
+    },
+    {
+      "corrupted_field": "sd",
+      "incorrectly_passes": true
+    },
+    {
+      "corrupted_field": "p10",
+      "incorrectly_passes": true
+    },
+    {
+      "corrupted_field": "p90",
+      "incorrectly_passes": true
+    },
+    {
+      "corrupted_field": "ode_reduction",
+      "incorrectly_passes": true
+    }
+  ],
+  "after": [
+    {
+      "corrupted_field": "mean",
+      "passed": false,
+      "failed": [
+        "sample_statistics_consistent"
+      ]
+    },
+    {
+      "corrupted_field": "sd",
+      "passed": false,
+      "failed": [
+        "sample_statistics_consistent"
+      ]
+    },
+    {
+      "corrupted_field": "p10",
+      "passed": false,
+      "failed": [
+        "sample_statistics_consistent"
+      ]
+    },
+    {
+      "corrupted_field": "p90",
+      "passed": false,
+      "failed": [
+        "sample_statistics_consistent"
+      ]
+    },
+    {
+      "corrupted_field": "ode_reduction",
+      "passed": false,
+      "failed": [
+        "ode_reference_consistent"
+      ]
+    }
+  ],
+  "normal_saved_reports": [
+    {
+      "file": "bb70551f014872b623560916.json",
+      "passed": true,
+      "failed": []
+    }
+  ],
+  "tests": {
+    "command": ".venv/bin/python -m unittest tests.test_mek_experiment tests.test_harness_guards -v",
+    "passed": 16,
+    "failed": 0,
+    "live_llm_calls": 0
+  },
+  "unchanged_original_model_and_rf": {
+    "backend/ode_model.py": true,
+    "backend/stochastic.py": true,
+    "backend/g12d.py": true,
+    "molbind/cellular.py": true,
+    "data/models/g12d-cellular-series/model.joblib": true
+  },
+  "phase_diagnostic_applied_to_backend": false,
+  "single_cell_source_reanalysis": false,
+  "reason": "source workbook absent; interpretation correction only, original numeric observations retained",
+  "frontend_checks": {
+    "command": "node --test tests/frontend_mek_followup.test.cjs",
+    "passed": 8,
+    "failed": 0,
+    "scope": "minimal DOM controller regression; not live browser rendering"
+  }
+}

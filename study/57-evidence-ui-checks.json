@@ -1,0 +1,62 @@
+{
+  "scope": "frontend evidence separation and signal-only visualization",
+  "protected_files_unchanged": {
+    "backend/ode_model.py": true,
+    "backend/stochastic.py": true,
+    "backend/g12d.py": true,
+    "molbind/cellular.py": true,
+    "backend/mek_experiment.py": true,
+    "harness/mek_comparison.py": true,
+    "data/models/g12d-cellular-series/model.joblib": true
+  },
+  "frontend_tests": {
+    "command": "node --test tests/frontend_stochastic.test.cjs tests/frontend_population.test.cjs tests/frontend_mek_followup.test.cjs",
+    "passed": 30,
+    "failed": 0,
+    "environment": "minimal DOM, real-browser checks separate"
+  },
+  "browser_checks": {
+    "browser": "Chrome",
+    "url": "http://127.0.0.1:5051/stochastic",
+    "default_example": {
+      "dose_nM": 10,
+      "repeats": 20,
+      "duration_min": 120,
+      "display_ic50_nM": 1122,
+      "display_drive_percent": 99.12,
+      "display_auc_reduction_percent": 0.19,
+      "events": 516171
+    },
+    "changed_dose_example_1": {
+      "dose_nM": 1000,
+      "display_drive_percent": 52.87,
+      "display_auc_reduction_percent": 13.56,
+      "events": 475553
+    },
+    "cell_click": {
+      "cell": 4,
+      "time_min": 120,
+      "mek_total_nM": 293,
+      "display_control_erk_percent": 98.9,
+      "display_control_erk_nM": 296.61,
+      "intracellular_fill": "rgb(231, 168, 75)"
+    },
+    "input_invalidation": "RF/bridge cards, simulation, report and follow-up cleared",
+    "out_of_scope_structure": "CCO rejected, no old result shown",
+    "calculation_failure": "omega=10,repeats=50,example2,1000nM -> failure, partial result hidden",
+    "recovery_example_2": {
+      "omega": 1,
+      "repeats": 20,
+      "dose_nM": 1000,
+      "display_ic50_nM": 1693,
+      "display_drive_percent": 62.87,
+      "display_auc_reduction_percent": 9.19,
+      "events": 484850
+    },
+    "playback_and_time": "play/pause/end at120min, selection retains time, return to population",
+    "console_errors": []
+  },
+  "live_llm_calls": 0,
+  "full_python_suite_rerun": false,
+  "new_biological_validation": false
+}

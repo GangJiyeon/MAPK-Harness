@@ -1,0 +1,34 @@
+{
+  "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10104814/",
+  "doi": "10.1038/s41401-022-01015-0",
+  "figure": "1b",
+  "time_h": 2,
+  "concentration_unit_in_figure": "micromolar",
+  "cell_lines": [
+    "H358",
+    "Calu-1",
+    "HCC44",
+    "H2122"
+  ],
+  "doses_nM": [
+    0,
+    1,
+    10,
+    100,
+    1000,
+    10000
+  ],
+  "comparison_type": "Qualitative blot comparison; same exposure concentration/time but no calibrated cellular model",
+  "assumed_ic50_nM": 10,
+  "fitted_parameters": false,
+  "mae": null,
+  "r2": null,
+  "missing": "No replicate-level numeric normalized pERK table acquired.",
+  "findings": [
+    "Suppression is reported in H358/Calu-1/HCC44 but not H2122 at 2h.",
+    "Current model returns the same output for all cell-line names at equal numeric inputs.",
+    "Model point pERK ratio and 120min AUC are distinct endpoints.",
+    "No dose-specific observed numeric percentage inferred from bands."
+  ],
+  "figure_sha256": "0aab1234ad901f44fd3263043cefa10fe8e616d45b4a5706e849900dc8e8289a"
+}

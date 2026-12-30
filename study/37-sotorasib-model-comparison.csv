@@ -1,0 +1,7 @@
+dose_nM,time_h,assumed_ic50_nM,control_erk_pp_nM,treated_erk_pp_nM,model_percent_control,model_auc_reduction,observed_percent_control,observation_format
+0,2,10,296.56176,296.56176,100.0,0.0,,Western blot only; no densitometry extracted
+1,2,10,296.56176,296.56588,100.0013892553106,0.019583657150384126,,Western blot only; no densitometry extracted
+10,2,10,296.56176,172.04694,58.01386530751638,0.15309632018195163,,Western blot only; no densitometry extracted
+100,2,10,296.56176,1.73247,0.5841852300849576,0.99072135204154,,Western blot only; no densitometry extracted
+1000,2,10,296.56176,0.0,0.0,0.9995678450787024,,Western blot only; no densitometry extracted
+10000,2,10,296.56176,0.0,0.0,0.9995706790469215,,Western blot only; no densitometry extracted

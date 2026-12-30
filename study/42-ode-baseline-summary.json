@@ -1,0 +1,114 @@
+{
+  "source": "data/models/BIOMD0000000010.xml",
+  "source_sha256": "906964e07ffd570ad94a03c1222e230b54b913cd536b008392bfb6155930a966",
+  "source_model_name": "Kholodenko2000 - Ultrasensitivity and negative feedback bring oscillations in MAPK cascade",
+  "paper": "Kholodenko2000, DOI10.1046/j.1432-1327.2000.01197.x",
+  "initial_conditions_match": true,
+  "species_names_match": true,
+  "source_reaction_count": 10,
+  "source_parameters": {
+    "J0": {
+      "V1": 2.5,
+      "Ki": 9.0,
+      "n": 1.0,
+      "K1": 10.0
+    },
+    "J1": {
+      "V2": 0.25,
+      "KK2": 8.0
+    },
+    "J2": {
+      "k3": 0.025,
+      "KK3": 15.0
+    },
+    "J3": {
+      "k4": 0.025,
+      "KK4": 15.0
+    },
+    "J4": {
+      "V5": 0.75,
+      "KK5": 15.0
+    },
+    "J5": {
+      "V6": 0.75,
+      "KK6": 15.0
+    },
+    "J6": {
+      "k7": 0.025,
+      "KK7": 15.0
+    },
+    "J7": {
+      "k8": 0.025,
+      "KK8": 15.0
+    },
+    "J8": {
+      "V9": 0.5,
+      "KK9": 15.0
+    },
+    "J9": {
+      "V10": 0.5,
+      "KK10": 15.0
+    }
+  },
+  "tested_state_count": 102,
+  "max_rate_difference_nM_per_s": 8.881784197001252e-16,
+  "copasi_version": "4.48.311 (Source)",
+  "duration_min": 180,
+  "observations": 2161,
+  "max_all_species_error_vs_copasi_nM": 9.802586973250982e-07,
+  "max_error_by_species_nM": {
+    "Mos": 2.604383126936227e-07,
+    "Mos-P": 2.6043822742849443e-07,
+    "Mek1": 3.3265192200815363e-07,
+    "Mek1-P": 9.802586973250982e-07,
+    "Mek1-PP": 7.333184983693286e-07,
+    "Erk2": 8.02267720700911e-07,
+    "Erk2-P": 6.421582483540078e-07,
+    "Erk2-PP": 7.226514142644191e-07
+  },
+  "max_difference_tight_tolerance_nM": 9.556962332624153e-07,
+  "max_difference_radau_nM": 9.784714833926955e-07,
+  "max_difference_one_second_maxstep_nM": 9.784774483989622e-07,
+  "min_concentration_nM": 0.08123632458279217,
+  "max_moiety_drift_nM": 1.0231815394945443e-12,
+  "erk_peak_times_s": [
+    420.0,
+    2020.0,
+    3320.0,
+    4620.0,
+    5920.0,
+    7220.0,
+    8520.0,
+    9820.0
+  ],
+  "late_periods_min": [
+    21.666666666666668,
+    21.666666666666668,
+    21.666666666666668,
+    21.666666666666668
+  ],
+  "late_erk_range_nM": [
+    35.805829454793816,
+    296.62000197265917
+  ],
+  "landmarks": [
+    {
+      "time_min": 0,
+      "copasi_erk_pp": 10.0,
+      "python_erk_pp": 10.0
+    },
+    {
+      "time_min": 120,
+      "copasi_erk_pp": 296.56176035100236,
+      "python_erk_pp": 296.5617603517224
+    },
+    {
+      "time_min": 180,
+      "copasi_erk_pp": 37.12568922687998,
+      "python_erk_pp": 37.12568929510793
+    }
+  ],
+  "untreated_definition": "drive=1,phos=1: zero inhibitor, full ongoing source stimulus V1=2.5; not zero input or measured pre-dose steady state.",
+  "interpretation": "Sustained oscillations match the curated source and independent SBML simulator. Not a numerical artifact or cell-specific validation.",
+  "code_modified": false
+}

@@ -1,0 +1,24 @@
+{
+  "imported": {
+    "ic50": 15749.325317474786,
+    "label": "G12D 예측값 · 신호 억제 가정",
+    "kind": "assumed",
+    "source": "RF G v3 G12D 생화학 예측 · 실측 아님 · 새 출처 일반화 취약"
+  },
+  "sotorasib": {
+    "ic50": 10,
+    "source": "G12C 기본 가정 IC50 10 nM · 이전 G12D 예측값 미사용 · 전자 에너지에서 환산하지 않음"
+  },
+  "inherited": {
+    "dose": "17",
+    "ic50": "10",
+    "label": "Sotorasib · 신호 억제 가정"
+  },
+  "final": {
+    "visible": true,
+    "status": "2회 완료 · 300개 사건 · 0.123초",
+    "blocked": true,
+    "report": true
+  },
+  "errors": []
+}

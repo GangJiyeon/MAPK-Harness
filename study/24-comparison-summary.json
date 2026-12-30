@@ -1,0 +1,18 @@
+{
+  "source_sha256": "863624682541e299a2eadb3d0f1c246cfbfd2f2ef008d36e21f3f24a7a72fe8d",
+  "ec50_from_same_curve_nM": 3.2574177304752223,
+  "four_hour_model_control_nM": 121.33901017590055,
+  "diagnostic_mae_percentage_points": 26.98613906877398,
+  "model_times_hours": [
+    2,
+    4,
+    24,
+    48
+  ],
+  "limitations": [
+    "같은 곡선에서 얻은 EC50을 사용한 연결 가정 점검",
+    "측정 pERK 비율과 모형 ERK-PP 정규화 비율의 동일성 가정",
+    "Figure 4a의 두 약물 시간별 관측은 블롯 이미지로 제공",
+    "24·48시간은 기존 2시간 구현의 진단용 외삽"
+  ]
+}
