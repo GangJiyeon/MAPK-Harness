@@ -1,5 +1,6 @@
 import copy
 import json
+import time
 import unittest
 import tempfile
 from pathlib import Path
@@ -29,7 +30,7 @@ class MekExperimentTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         root_patch = patch('backend.mek_experiment.ROOT', Path(folder.name))
         root_patch.start(); self.addCleanup(root_patch.stop)
-        experiment._snapshots.clear(); experiment._plans.clear(); experiment._api_attempts=0
+        experiment._snapshots.clear(); experiment._plans.clear(); experiment._api_attempts.clear()
         self.token=experiment.register_baseline(self.baseline)
         self.env=patch.dict('os.environ',{'GEMINI_API_KEY':'mock-key', 'GEMINI_MODEL':'gemini-3.5-flash-lite'})
         self.env.start();self.addCleanup(self.env.stop)
@@ -118,10 +119,25 @@ class MekExperimentTests(unittest.TestCase):
         self.assertFalse(evaluate_comparison(result['baseline'],proposal['inputs'],altered)['passed'])
 
     def test_session_api_limit_stops_before_transport(self):
-        experiment._api_attempts=8
+        now=time.monotonic()
+        experiment._api_attempts[:]=[now]*experiment.API_WINDOW_LIMIT
         with patch('backend.mek_experiment.GeminiPolicy._post') as network:
             with self.assertRaises(ProviderError):self.plan()
         network.assert_not_called()
+
+    def test_api_budget_recovers_once_the_window_passes(self):
+        """A worn-out budget must not disable the feature until a restart."""
+        stale=time.monotonic()-experiment.API_WINDOW_S-1
+        experiment._api_attempts[:]=[stale]*experiment.API_WINDOW_LIMIT
+        self.assertEqual(self.plan()['status'],'proposed')
+        self.assertEqual(len(experiment._api_attempts),1)
+
+    def test_failed_attempts_still_consume_the_window(self):
+        def broken(body):raise ProviderError('provider_http_503')
+        with self.assertRaises(ProviderError):
+            experiment.request_plan(dict(baseline_id=self.token,question=experiment.QUESTION),
+                                    transport=broken)
+        self.assertEqual(len(experiment._api_attempts),1)
 
     def test_invalid_or_expired_baseline_prevents_api(self):
         with patch('backend.mek_experiment.GeminiPolicy._post') as network:

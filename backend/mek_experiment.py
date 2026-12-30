@@ -17,9 +17,14 @@ QUESTION = 'MEK 양 차이를 없애도 반응이 달라지는가?'
 NUMERIC = ('ic50_nM', 'dose_nM', 'mek_scale', 'omega', 'repeats', 'duration_min', 'seed')
 PLAN_SCHEMA = dict(type='object', additionalProperties=False, required=['action'],
                    properties=dict(action=dict(type='string', enum=['fix_mek', 'unsupported'])))
+# Cost guard for the one bounded follow-up. A rolling window, not a per-process
+# total: a worn-out budget recovers on its own instead of disabling the feature
+# until the server restarts.
+API_WINDOW_S = 3600
+API_WINDOW_LIMIT = 8
 _lock = threading.Lock()
 _snapshots, _plans = {}, {}
-_api_attempts = 0
+_api_attempts = []  # monotonic timestamps of attempts still inside the window
 
 
 def remember(table, value):
@@ -56,7 +61,6 @@ def register_baseline(data):
 
 
 def request_plan(body, transport=None):
-    global _api_attempts
     if not isinstance(body, dict) or set(body) != {'baseline_id', 'question'}:
         raise ValueError('실험 기록과 질문을 입력해 주세요.')
     question = body['question']
@@ -71,9 +75,11 @@ def request_plan(body, transport=None):
         raise ValueError('추가 실험은 확인된 Flash-Lite 모델만 지원합니다.')
     policy = GeminiPolicy(model, transport=transport, max_api_calls=1, max_output_tokens=256)
     with _lock:
-        if _api_attempts >= 8:
-            raise ProviderError('session_api_budget')
-        _api_attempts += 1  # Failed attempts count; no automatic retry or provider fallback.
+        now = time.monotonic()
+        _api_attempts[:] = [t for t in _api_attempts if now - t < API_WINDOW_S]
+        if len(_api_attempts) >= API_WINDOW_LIMIT:
+            raise ProviderError('api_window_budget')
+        _api_attempts.append(now)  # Failed attempts count; no automatic retry or provider fallback.
     request = dict(systemInstruction=dict(parts=[dict(text=
         'Classify the user request for a reduced MAPK simulator. Only supported follow-up: '
         'remove between-cell MEK-total differences while keeping reference MEK and all drug, '
