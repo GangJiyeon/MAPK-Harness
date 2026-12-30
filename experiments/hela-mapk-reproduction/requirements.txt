@@ -1,0 +1,4 @@
+libroadrunner==2.12.0
+numpy
+scipy
+matplotlib

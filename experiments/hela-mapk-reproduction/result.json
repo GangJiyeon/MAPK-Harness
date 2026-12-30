@@ -1,0 +1,146 @@
+{
+  "model": "Fiedler_BMCSystBiol2016",
+  "repository": "https://github.com/PEtab-dev/petab-benchmark-problems",
+  "commit": "49900951a5594a757ad5e651684c7f0a59272881",
+  "parameters": "Published nominal values unchanged; no parameter optimization",
+  "conditions": [
+    {
+      "conditionId": "model1_data1",
+      "conditionName": "",
+      "Sorafenib": "0",
+      "UO126": "0"
+    },
+    {
+      "conditionId": "model1_data2",
+      "conditionName": "",
+      "Sorafenib": "5",
+      "UO126": "0"
+    },
+    {
+      "conditionId": "model1_data3",
+      "conditionName": "",
+      "Sorafenib": "0",
+      "UO126": "30"
+    }
+  ],
+  "n_measurements": 72,
+  "times_h": [
+    0.0,
+    0.25,
+    1.0,
+    5.5,
+    7.0,
+    8.5,
+    10.0
+  ],
+  "max_absolute_reference_difference": 5.263927347343156e-07,
+  "metrics": [
+    {
+      "condition": "all",
+      "observable": "pErk",
+      "n": 36,
+      "normalized_MAE": 0.03565672177786239,
+      "normalized_RMSE": 0.0452698214499141,
+      "R2_normalized": 0.779460749185019,
+      "standardized_residual_RMSE": 0.9999931547020575
+    },
+    {
+      "condition": "all",
+      "observable": "pMek",
+      "n": 36,
+      "normalized_MAE": 0.0004442929840300351,
+      "normalized_RMSE": 0.0005804523575315651,
+      "R2_normalized": 0.8887603753034776,
+      "standardized_residual_RMSE": 1.0000021006360136
+    },
+    {
+      "condition": "model1_data1",
+      "observable": "pErk",
+      "n": 14,
+      "normalized_MAE": 0.053461315694121665,
+      "normalized_RMSE": 0.062094211128616,
+      "R2_normalized": 0.7834353599087454,
+      "standardized_residual_RMSE": 1.3716375299588937
+    },
+    {
+      "condition": "model1_data1",
+      "observable": "pMek",
+      "n": 14,
+      "normalized_MAE": 0.0003350028702981724,
+      "normalized_RMSE": 0.00045580285840801914,
+      "R2_normalized": 0.8891378163943868,
+      "standardized_residual_RMSE": 0.7852562057328399
+    },
+    {
+      "condition": "model1_data2",
+      "observable": "pErk",
+      "n": 12,
+      "normalized_MAE": 0.03259278792553655,
+      "normalized_RMSE": 0.036696827711458206,
+      "R2_normalized": 0.11291663956233577,
+      "standardized_residual_RMSE": 0.810618980491
+    },
+    {
+      "condition": "model1_data2",
+      "observable": "pMek",
+      "n": 12,
+      "normalized_MAE": 0.00030693298411436985,
+      "normalized_RMSE": 0.00036740861731491794,
+      "R2_normalized": -30.580813781037772,
+      "standardized_residual_RMSE": 0.6329707931054642
+    },
+    {
+      "condition": "model1_data3",
+      "observable": "pErk",
+      "n": 10,
+      "normalized_MAE": 0.01440701091789042,
+      "normalized_RMSE": 0.019071658761760608,
+      "R2_normalized": -0.31207768956219906,
+      "standardized_residual_RMSE": 0.42128569540912814
+    },
+    {
+      "condition": "model1_data3",
+      "observable": "pMek",
+      "n": 10,
+      "normalized_MAE": 0.0007621311431534409,
+      "normalized_RMSE": 0.0008718280376263578,
+      "R2_normalized": 0.36089514450711624,
+      "standardized_residual_RMSE": 1.5019835094257858
+    }
+  ],
+  "numerical_checks": [
+    {
+      "condition": "model1_data1",
+      "nonnegative": true,
+      "max_conservation_error": 1.5543122344752192e-15
+    },
+    {
+      "condition": "model1_data2",
+      "nonnegative": true,
+      "max_conservation_error": 3.219646771412954e-15
+    },
+    {
+      "condition": "model1_data3",
+      "nonnegative": true,
+      "max_conservation_error": 3.552713678800501e-15
+    }
+  ],
+  "elapsed_s": 0.23300229199958267,
+  "source_sha256": {
+    "measurements.tsv": "7a96a9ba79598621944fc21cb56768aea192233930a08aed289b163785a10a5e",
+    "model.xml": "40c66f3280795fd3821f151e1cf88dd27f75204f7ca13b1c1cf8be5354bdec0a",
+    "conditions.tsv": "15dba73e03891f3f532c71571c5b5a9c7181fb128cc11cf94ef9f23a58cfe278",
+    "visualizations.tsv": "783bef9f51f8f783c09c6c97e19800bc264eb75281afa88f642879743adbef13",
+    "simulations.tsv": "d6ca0bf8c5798a78e5736f42ae3f4cf0800499c01fa910c87c0b2fed8da2819d",
+    "parameters.tsv": "d05ca67d4f78fdde9c4ce097c80180aec91aab99c6d4f72174f29e05abb19489",
+    "observables.tsv": "e05f1570ab8c901282769d8351fda5f5427674da97999f51c0015edd08b21b09",
+    "problem.yaml": "16fd70a09e7ee100637e9ab9e2efcf46a3420e2de9569ebaacec041fe1755158"
+  },
+  "existing_core_hash_checks": {
+    "backend/ode_model.py": true,
+    "backend/stochastic.py": true,
+    "backend/g12d.py": true,
+    "molbind/cellular.py": true,
+    "data/models/g12d-cellular-series/model.joblib": true
+  }
+}

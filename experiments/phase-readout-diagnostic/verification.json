@@ -1,0 +1,38 @@
+{
+  "scope": "Selected phases and drives only; numeric consistency, not biological validation",
+  "checks": [
+    {
+      "drive": 0.25,
+      "independently_verified_phases": [
+        0,
+        31,
+        63,
+        95
+      ],
+      "max_state_difference_vs_scalar_Radau": 9.281762913815328e-09,
+      "max_ratio_difference_vs_original_batch": 2.01333394400649e-12
+    },
+    {
+      "drive": 0.5,
+      "independently_verified_phases": [
+        0,
+        31,
+        63,
+        95
+      ],
+      "max_state_difference_vs_scalar_Radau": 9.219547791872174e-09,
+      "max_ratio_difference_vs_original_batch": 2.1112001036271977e-12
+    },
+    {
+      "drive": 0.75,
+      "independently_verified_phases": [
+        0,
+        31,
+        63,
+        95
+      ],
+      "max_state_difference_vs_scalar_Radau": 8.163539177985513e-09,
+      "max_ratio_difference_vs_original_batch": 1.1994849558050191e-12
+    }
+  ]
+}

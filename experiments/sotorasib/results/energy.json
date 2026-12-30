@@ -1,0 +1,21 @@
+{
+  "scope": "Fixed capped 77-atom candidate; finite charge-shifted environment; embedded electronic RHF energy only.",
+  "energy_hartree": -2340.5303366534354,
+  "scf_converged": true,
+  "qm_atoms": 77,
+  "qm_electrons": 320,
+  "ao_basis_functions": 459,
+  "basis": "6-31g",
+  "density_fit_auxbasis": "cc-pvdz-jkfit",
+  "qm_charge": 0,
+  "qm_spin": 0,
+  "mm_points": 35705,
+  "background_present": true,
+  "elapsed_s": 166.86730549999993,
+  "limits": [
+    "No geometry optimization or molecular dynamics.",
+    "No total MM or binding energy.",
+    "Candidate region sensitivity and spin/reference stability not yet established.",
+    "No 77-atom CASCI or VQE calculation yet."
+  ]
+}

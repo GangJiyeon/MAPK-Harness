@@ -1,0 +1,106 @@
+{
+  "target": "KRAS G12D",
+  "compound": "MRTX1133",
+  "pdb": "7RPZ",
+  "model": "18-atom capped local amine/Asp12 contact, not full drug or protein",
+  "basis": "6-31+g*",
+  "scf_converged": true,
+  "reference_energy_hartree": -362.0143448859605,
+  "electrons": 58,
+  "atoms": 18,
+  "ao_count": 148,
+  "results": [
+    {
+      "active_electrons": 2,
+      "spatial_orbitals": 2,
+      "selection": "Canonical frontier occupied/virtual orbitals around HOMO/LUMO; not AVAS or validated chemically sufficient space.",
+      "determinants": 4,
+      "compact_logical_qubits": 2,
+      "parameters": 3,
+      "classical_energy_hartree": -362.01434492224416,
+      "independent_fci_error_hartree": 2.220446049250313e-16,
+      "vqe_runs": [
+        {
+          "seed": 42,
+          "energy_hartree": -362.01434492224416,
+          "error_hartree": 0.0,
+          "optimizer_success": true,
+          "iterations": 8,
+          "qiskit_energy_hartree": -362.01434492224416,
+          "qiskit_check_error_hartree": 0.0
+        },
+        {
+          "seed": 43,
+          "energy_hartree": -362.01434492224416,
+          "error_hartree": 0.0,
+          "optimizer_success": true,
+          "iterations": 7,
+          "qiskit_energy_hartree": -362.01434492224416,
+          "qiskit_check_error_hartree": 0.0
+        },
+        {
+          "seed": 44,
+          "energy_hartree": -362.01434492224416,
+          "error_hartree": 0.0,
+          "optimizer_success": true,
+          "iterations": 7,
+          "qiskit_energy_hartree": -362.01434492224416,
+          "qiskit_check_error_hartree": 0.0
+        }
+      ]
+    },
+    {
+      "active_electrons": 4,
+      "spatial_orbitals": 4,
+      "selection": "Canonical frontier occupied/virtual orbitals around HOMO/LUMO; not AVAS or validated chemically sufficient space.",
+      "determinants": 36,
+      "compact_logical_qubits": 6,
+      "parameters": 35,
+      "classical_energy_hartree": -362.0143449864602,
+      "independent_fci_error_hartree": 8.881784197001252e-16,
+      "vqe_runs": [
+        {
+          "seed": 42,
+          "energy_hartree": -362.0143449864602,
+          "error_hartree": 0.0,
+          "optimizer_success": true,
+          "iterations": 19,
+          "qiskit_energy_hartree": -362.0143449864602,
+          "qiskit_check_error_hartree": 0.0
+        },
+        {
+          "seed": 43,
+          "energy_hartree": -362.0143449864602,
+          "error_hartree": 0.0,
+          "optimizer_success": true,
+          "iterations": 17,
+          "qiskit_energy_hartree": -362.0143449864602,
+          "qiskit_check_error_hartree": 0.0
+        },
+        {
+          "seed": 44,
+          "energy_hartree": -362.0143449864602,
+          "error_hartree": 0.0,
+          "optimizer_success": true,
+          "iterations": 18,
+          "qiskit_energy_hartree": -362.0143449864602,
+          "qiskit_check_error_hartree": 0.0
+        }
+      ]
+    }
+  ],
+  "vqe_method": "Ideal compact determinant-statevector two-level real rotations with exact dense matrix expectation and analytic gradient; no exact-vector initialization.",
+  "qiskit_statevector_verified": true,
+  "hardware": false,
+  "shots": false,
+  "pauli_measurements": false,
+  "drives_ic50": false,
+  "drives_mapk": false,
+  "elapsed_s": 2.3736785000000964,
+  "limits": [
+    "Fixed capped geometry, assumed protonation, no environment or geometry optimization.",
+    "No chemical active-space/cluster convergence or reference stability claim.",
+    "Not a binding energy, affinity, IC50, inhibitor ranking or quantum advantage.",
+    "Gate decomposition and hardware resources not evaluated."
+  ]
+}

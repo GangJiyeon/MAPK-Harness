@@ -1,0 +1,9 @@
+{
+  "data/quantum/sotorasib/ash77.chk": "5835ffe4eaa435a9ebe407fa1e3ce47eefca9e25a55c82f1abf41cd2fbab8142",
+  "data/quantum/sotorasib/avas_bond_centers_0.1.npy": "385474ed68973afa6f35da64bca1fcf4b058fda9e21fa1aba94b7e227b42dadf",
+  "data/quantum/sotorasib/avas_bond_centers_0.2.npy": "2ce04093d9ed5b1eaca445210f778daa09acf81aef1a6de0f4bbe47aaaa177af",
+  "data/quantum/sotorasib/avas_bond_centers_0.3.npy": "1f4b9372f75cc1c46009b7ede5dfa0f02200a57601850dd69aa2529076ea016f",
+  "data/quantum/sotorasib/cas10-ci.npy": "684fc7e7cb3cc4fdde6c3059375850b12338146ff5f5f7b3c4b6bb1e0331ca5d",
+  "data/quantum/sotorasib/cas10-integrals.npz": "e49d9a2885567f602836ae87fc4e7af7ac94c5c5190a7b424af1bba2312eb426",
+  "data/quantum/sotorasib/prepared.npz": "82f276d890d86e943a36c18072f174ca20cfaf6e57743c32c002de12e6f660a0"
+}

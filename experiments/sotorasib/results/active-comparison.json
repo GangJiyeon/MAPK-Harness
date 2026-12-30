@@ -1,0 +1,80 @@
+{
+  "scope": "Fixed capped embedded 77-atom candidate; AVAS bond-centered active spaces; CASCI orbitals not optimized",
+  "results": [
+    {
+      "threshold": 0.3,
+      "active_electrons": 12,
+      "active_spatial_orbitals": 7,
+      "frozen_doubly_occupied": 154,
+      "determinants": 49,
+      "compact_qubits": 6,
+      "spin_orbital_qubits": 14,
+      "core_energy": -2311.344572526319,
+      "casci_energy": -2340.5416075423295,
+      "independent_fci_error": 3.552713678800501e-15,
+      "spin_squared": 7.993605777301127e-15,
+      "hf_determinant_energy": -2340.5303366534376
+    },
+    {
+      "threshold": 0.2,
+      "active_electrons": 12,
+      "active_spatial_orbitals": 8,
+      "frozen_doubly_occupied": 154,
+      "determinants": 784,
+      "compact_qubits": 10,
+      "spin_orbital_qubits": 16,
+      "core_energy": -2311.344572526319,
+      "casci_energy": -2340.5502222363,
+      "independent_fci_error": 5.684341886080802e-14,
+      "spin_squared": -1.9095836023552692e-14,
+      "hf_determinant_energy": -2340.5303366534376,
+      "vqe": {
+        "method": "Ideal statevector VQE, compact fixed-Nalpha/Nbeta determinant encoding, ordered two-level rotations",
+        "parameters": 783,
+        "logical_rotations": 783,
+        "reference_initialization": "HF determinant with small seeded parameter perturbations; no exact-eigenvector initialization",
+        "gradient": "analytic circuit reverse differentiation; finite differences checked",
+        "hardware_run": false,
+        "shots": false,
+        "pauli_measurements": false,
+        "runs": [
+          {
+            "seed": 42,
+            "energy_hartree": -2340.5502222363,
+            "error_hartree": 0.0,
+            "iterations": 26,
+            "optimizer_success": true,
+            "gradient_max": 7.783316286127452e-09,
+            "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH"
+          },
+          {
+            "seed": 43,
+            "energy_hartree": -2340.5502222363,
+            "error_hartree": 0.0,
+            "iterations": 27,
+            "optimizer_success": true,
+            "gradient_max": 1.9573404435435566e-08,
+            "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH"
+          },
+          {
+            "seed": 44,
+            "energy_hartree": -2340.5502222363,
+            "error_hartree": 0.0,
+            "iterations": 26,
+            "optimizer_success": true,
+            "gradient_max": 4.178401518492439e-08,
+            "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH"
+          }
+        ]
+      }
+    }
+  ],
+  "elapsed_s": 218.66724683400025,
+  "limitations": [
+    "No proof of active-space convergence or chemical accuracy.",
+    "No quantum advantage; dense classical Hamiltonian and exact expectation values used.",
+    "Two-level gates require nontrivial controlled-gate compilation; 10 qubits is logical register only.",
+    "Same fixed Nalpha/Nbeta sector, not explicit singlet-only encoding.",
+    "No binding energy, reaction barrier, IC50, or MAPK parameter derived."
+  ]
+}

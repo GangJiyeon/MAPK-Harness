@@ -1,0 +1,15 @@
+{
+  "reason": "16 vs32 phase means differed by4.26 percentage points; initial result not treated as quadrature-converged",
+  "phase_counts": [
+    32,
+    64,
+    128
+  ],
+  "same_drives_and_times": true,
+  "stop_at": 128,
+  "original_cycle_bounds_s": [
+    26715.0,
+    28015.0
+  ],
+  "scope": "Refinement of observation averaging only; no drug calibration or operational model change"
+}

@@ -1,0 +1,86 @@
+{
+  "independent_solver_checks": [
+    {
+      "condition": "model1_data1",
+      "max_absolute_state_difference": 9.393396060985992e-10,
+      "initial_drift": 2.168404344971009e-19,
+      "initial_states": {
+        "RAF": 0.9999976341208738,
+        "pRAF": 2.36587912617284e-06,
+        "MEK": 0.9993743924581778,
+        "pMEK": 0.0006256075418222144,
+        "ERK": 0.9089619142150881,
+        "pERK": 0.09103808578491192
+      }
+    },
+    {
+      "condition": "model1_data2",
+      "max_absolute_state_difference": 1.8656787226234428e-10,
+      "initial_drift": 0.0013965124917424616,
+      "initial_states": {
+        "RAF": 0.9999976341208738,
+        "pRAF": 2.36587912617284e-06,
+        "MEK": 0.9993743924581778,
+        "pMEK": 0.0006256075418222144,
+        "ERK": 0.9089619142150881,
+        "pERK": 0.09103808578491192
+      }
+    },
+    {
+      "condition": "model1_data3",
+      "max_absolute_state_difference": 8.362592215926945e-11,
+      "initial_drift": 0.31823845781314636,
+      "initial_states": {
+        "RAF": 0.9999976341208738,
+        "pRAF": 2.36587912617284e-06,
+        "MEK": 0.9993743924581778,
+        "pMEK": 0.0006256075418222144,
+        "ERK": 0.9089619142150881,
+        "pERK": 0.09103808578491192
+      }
+    }
+  ],
+  "display_normalization": "Original published blot scale first, then divide by control model peak; not a measured absolute protein fraction",
+  "control_peaks": {
+    "pErk": 0.410508117880793,
+    "pMek": 0.004650673299763761
+  },
+  "normalized_error_metrics": [
+    {
+      "condition": "model1_data1",
+      "observable": "pErk",
+      "MAE_percent_of_model_control_peak": 13.023205477667616,
+      "RMSE_percent_of_model_control_peak": 15.126183484305045
+    },
+    {
+      "condition": "model1_data1",
+      "observable": "pMek",
+      "MAE_percent_of_model_control_peak": 7.203319792753222,
+      "RMSE_percent_of_model_control_peak": 9.800792896615043
+    },
+    {
+      "condition": "model1_data2",
+      "observable": "pErk",
+      "MAE_percent_of_model_control_peak": 7.939620803065613,
+      "RMSE_percent_of_model_control_peak": 8.93936711919411
+    },
+    {
+      "condition": "model1_data2",
+      "observable": "pMek",
+      "MAE_percent_of_model_control_peak": 6.599753720175551,
+      "RMSE_percent_of_model_control_peak": 7.90011668490197
+    },
+    {
+      "condition": "model1_data3",
+      "observable": "pErk",
+      "MAE_percent_of_model_control_peak": 3.50955566780632,
+      "RMSE_percent_of_model_control_peak": 4.645866410685405
+    },
+    {
+      "condition": "model1_data3",
+      "observable": "pMek",
+      "MAE_percent_of_model_control_peak": 16.387544211977968,
+      "RMSE_percent_of_model_control_peak": 18.746275677344265
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "scope": "Same 77-atom fixed embedded region; expansion only of bond-centered AVAS virtual space; no orbital optimization",
+  "active_electrons": 12,
+  "active_spatial_orbitals": 10,
+  "avas_threshold": 0.1,
+  "frozen_doubly_occupied": 154,
+  "determinants": 44100,
+  "solver": "matrix-free Davidson FCI in CASCI, fixed Nalpha=Nbeta=6",
+  "converged": true,
+  "residual_norm_hartree": 6.656435678022231e-07,
+  "spin_squared": 3.241851231905457e-14,
+  "casci_energy_hartree": -2340.5765748242147,
+  "cas8_energy_hartree": -2340.5502222363,
+  "cas7_energy_hartree": -2340.5416075423295,
+  "delta_8_to_10_hartree": -0.026352587914516334,
+  "delta_8_to_10_kcal_mol": -16.5364985807769,
+  "delta_7_to_8_hartree": -0.008614693970685039,
+  "natural_occupations": [
+    1.998489390336271,
+    1.9981113043596883,
+    1.9907317612675948,
+    1.9903718798779744,
+    1.9831696266555234,
+    1.9806993512036546,
+    0.02069297548664252,
+    0.017812063894135345,
+    0.010423041912417977,
+    0.009498605006071002
+  ],
+  "new_virtual_subspace_electron_population": 0.022397741224873157,
+  "cas8_in_cas10_overlap_singular_values": [
+    1.000000000000083,
+    1.0000000000000184,
+    0.9999999999999939,
+    0.9999999999999934,
+    0.999999999999993,
+    0.9999999999999867,
+    0.9999999999999867,
+    0.9999999999999593
+  ],
+  "same_frozen_core_max_subspace_error": 1.1991518888976316e-12,
+  "norm": 1.0000000000000002,
+  "elapsed_s": 136.57630683300158,
+  "limits": [
+    "Two added virtual orbitals only; other valence AO targets and occupied space unchanged.",
+    "No proof of active-space convergence or chemical accuracy.",
+    "Absolute electronic energy differences are not binding or reaction energies.",
+    "No ten-orbital VQE or project integration requested or performed."
+  ]
+}
