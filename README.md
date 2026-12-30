@@ -81,7 +81,7 @@ SMILES와 농도를 입력하면 세포 활성 RF → 연결부 → MAPK ODE·Gi
 | 연결부를 운영 경로에서 제거 | 아무것도 해결하지 않고 작업공간만 무력화 | 유지하되 `assumed_not_calibrated` · [ADR-014](docs/adr/ADR-014-current-scope-closure.md) |
 
 보정에는 해당 계열의 원 농도반응 곡선과 시간경과 pERK가 필요한데, 확보하지 못했습니다.
-연구 동기는 췌장암이지만 세포 자료는 위암 세포주(AGS)이고, ODE는 KRAS·RAF가 명시되지 않은
+연구 동기는 췌장암이지만 세포 자료는 G12D 변이 위암 세포주(AGS)이고, ODE는 KRAS·RAF가 명시되지 않은
 Mos–MEK–ERK입니다.
 
 ## 실행
