@@ -1,0 +1,66 @@
+# Research extras: notebooks/ and experiments/ (dataset building, model
+# comparison, plotting, reference ODE engines, browser checks).
+# Not needed to run the Flask workspace or the test suite.
+#
+#   .venv/bin/python -m pip install -r requirements-research.txt
+#
+# Electronic-structure work (PySCF/Qiskit) uses a separate environment:
+# experiments/g12d/requirements.txt.
+-r requirements.txt
+
+# Direct dependencies
+basico==0.3
+chembl-webresource-client==0.10.9
+matplotlib==3.11.2
+openpyxl==3.1.5
+python-copasi==4.48.311
+selenium==4.52.0
+torch==2.15.0
+torch-geometric==2.8.1
+
+# Transitive, pinned to keep the research environment reproducible
+aiohappyeyeballs==2.7.1
+aiohttp==3.14.5
+aiosignal==1.4.0
+attrs==26.1.0
+cattrs==26.2.1
+certifi==2026.10.23
+charset-normalizer==3.5.2
+contourpy==1.3.3
+cycler==0.12.1
+easydict==1.13
+et_xmlfile==2.0.0
+feedparser-sgmllib==2.1.0
+feedparser==6.0.14
+filelock==4.2.8
+fonttools==4.68.0
+frozenlist==1.8.0
+fsspec==2026.9.0
+h11==0.16.0
+idna==3.20
+kiwisolver==1.5.1
+mpmath==1.3.0
+multidict==7.2.1
+networkx==3.6.1
+outcome==1.3.0.post0
+packaging==26.3
+platformdirs==4.14.3
+propcache==0.5.4
+psutil==7.2.2
+pyparsing==3.3.3
+PySocks==1.7.1
+requests-cache==1.3.3
+requests==2.34.2
+sniffio==1.3.1
+sortedcontainers==2.4.0
+sympy==1.14.0
+tqdm==4.70.1
+trio-websocket==0.12.2
+trio==0.35.0
+typing_extensions==4.16.0
+url-normalize==3.1.0
+urllib3==2.8.0
+websocket-client==1.9.2
+wsproto==1.3.2
+xxhash==4.0.2
+yarl==1.25.1

@@ -107,6 +107,12 @@ python3.11 -m venv .venv
 
 Open [the experiment workspace](http://127.0.0.1:5051/stochastic).
 
+`requirements.txt` covers the workspace and the test suite only. Rebuilding models, running the notebooks or reproducing the separate studies needs the research extras as well:
+
+```sh
+.venv/bin/python -m pip install -r requirements-research.txt
+```
+
 To rebuild the models, first prepare the audited binding and cellular tables in `data/processed/v4_candidate/`; see the [source audit](study/11-source-audit.md). Then run:
 
 ```sh
