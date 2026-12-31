@@ -116,3 +116,14 @@ Gemini 설정(선택): [.env.example](.env.example) · [harness/README.md](harne
 | `notebooks/` | 데이터셋 구성과 점검, 모델 학습과 평가 |
 | `experiments/` | G12D 접촉 VQE, HeLa 재현, 위상 진단, 이전 Sotorasib 실험 |
 | `docs/`, `study/` | 의사결정 기록과 연구 노트 — **[인덱스](docs/)** |
+
+## 참고 문헌
+
+| 사용한 부분 | 출처 |
+|---|---|
+| MAPK ODE 모형 | Kholodenko, B. N. (2000). Negative feedback and ultrasensitivity can bring about oscillations in the mitogen-activated protein kinase cascades. *Eur. J. Biochem.*, 267(6), 1583–1588. [DOI](https://doi.org/10.1046/j.1432-1327.2000.01197.x) · [BioModels BIOMD0000000010](https://www.ebi.ac.uk/biomodels/BIOMD0000000010) |
+| 확률 시뮬레이션(SSA) | Gillespie, D. T. (1977). Exact stochastic simulation of coupled chemical reactions. *J. Phys. Chem.*, 81(25), 2340–2361. [DOI](https://doi.org/10.1021/j100540a008) |
+| 세포 pERK IC50 데이터 | Mirati Therapeutics, Array BioPharma. KRas G12D inhibitors. [US11453683B1](https://patents.google.com/patent/US11453683B1/en) |
+| MRTX1133 관련 데이터 검토 | Wang, X. et al. (2022). Identification of MRTX1133, a noncovalent, potent, and selective KRAS<sup>G12D</sup> inhibitor. *J. Med. Chem.*, 65(4), 3123–3133. [DOI](https://doi.org/10.1021/acs.jmedchem.1c01688) |
+| 민감도 분석 방법 | Saltelli, A., Annoni, P. (2010). How to avoid a perfunctory sensitivity analysis. *Environ. Model. Softw.*, 25(12), 1508–1517. [DOI](https://doi.org/10.1016/j.envsoft.2010.04.012) |
+| HeLa 모형 재현 | Fiedler, A. et al. (2016). Tailored parameter optimization methods for ordinary differential equation models with steady-state constraints. *BMC Syst. Biol.*, 10, 80. [DOI](https://doi.org/10.1186/s12918-016-0319-7) |

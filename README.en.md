@@ -121,3 +121,14 @@ Optional Gemini setup: [.env.example](.env.example) · [harness/README.md](harne
 | `notebooks/` | dataset construction, audits, model training and evaluation |
 | `experiments/` | G12D contact VQE, HeLa reproduction, topology diagnostics, archived Sotorasib work |
 | `docs/`, `study/` | decision records and research notes — **[index](docs/)** |
+
+## References
+
+| Used for | Source |
+|---|---|
+| MAPK ODE model | Kholodenko, B. N. (2000). Negative feedback and ultrasensitivity can bring about oscillations in the mitogen-activated protein kinase cascades. *Eur. J. Biochem.*, 267(6), 1583–1588. [DOI](https://doi.org/10.1046/j.1432-1327.2000.01197.x) · [BioModels BIOMD0000000010](https://www.ebi.ac.uk/biomodels/BIOMD0000000010) |
+| Stochastic simulation (SSA) | Gillespie, D. T. (1977). Exact stochastic simulation of coupled chemical reactions. *J. Phys. Chem.*, 81(25), 2340–2361. [DOI](https://doi.org/10.1021/j100540a008) |
+| Cellular pERK IC50 data | Mirati Therapeutics, Array BioPharma. KRas G12D inhibitors. [US11453683B1](https://patents.google.com/patent/US11453683B1/en) |
+| MRTX1133 data review | Wang, X. et al. (2022). Identification of MRTX1133, a noncovalent, potent, and selective KRAS<sup>G12D</sup> inhibitor. *J. Med. Chem.*, 65(4), 3123–3133. [DOI](https://doi.org/10.1021/acs.jmedchem.1c01688) |
+| Sensitivity analysis method | Saltelli, A., Annoni, P. (2010). How to avoid a perfunctory sensitivity analysis. *Environ. Model. Softw.*, 25(12), 1508–1517. [DOI](https://doi.org/10.1016/j.envsoft.2010.04.012) |
+| HeLa model reproduction | Fiedler, A. et al. (2016). Tailored parameter optimization methods for ordinary differential equation models with steady-state constraints. *BMC Syst. Biol.*, 10, 80. [DOI](https://doi.org/10.1186/s12918-016-0319-7) |
