@@ -3,7 +3,13 @@
 [한국어](README.md) · **English**
 
 A tool for comparing, by computation, why cells carrying the same KRAS G12D mutation respond
-differently to the same drug concentration. Enter a SMILES string and a dose, and it runs
+differently to the same drug concentration.
+
+KRAS G12D is a common cancer mutation, and ERK is a protein that carries the cell's growth signal.
+The tool predicts drug effect from a compound's structure, then computes how much the ERK signal
+drops and how much that differs from cell to cell.
+
+Enter a SMILES string and a dose, and it runs
 cellular-activity RF → bridge → MAPK ODE and Gillespie SSA to give an ERK response and the
 cell-to-cell spread around it.
 
@@ -12,9 +18,14 @@ multiplier, the bridge is declared uncalibrated and only a range is reported, fr
 
 <img src="docs/architecture.svg" alt="A SMILES string and a dose enter the cellular RF, pass through an uncalibrated bridge into the MAPK ODE and Gillespie SSA, and produce an AUC drop and cell-to-cell spread. Three layers of checking sit below." width="100%">
 
+![ERK activity in eight virtual cells, with and without the drug](docs/screenshot.png)
+
+*Example 1 at 3,000 nM, minute 37. Computed with the uncalibrated bridge; the signal oscillates, so the gap changes over time.*
+
 ## Results
 
-**Model performance** — random 5-fold × 5 seeds, averaged
+**Model performance** — random 5-fold × 5 seeds, averaged.
+IC50 is the dose that halves the signal, and pIC50 is −log10(IC50). RF stands for random forest.
 
 | Path | R² | MAE (pIC50) | Spearman |
 |---|---:|---:|---:|
@@ -56,23 +67,15 @@ molecules outside the applicability domain get a refusal instead of a number. Th
 **hard-code the bridge constants as literals** so that changing the bridge makes them fail rather
 than pass quietly.
 
-## Evidence grades
+## Validation scope and limits
 
-Four kinds of evidence sit here, and adding them up does not produce pharmacological validity.
-The distinction is not only in the docs — it comes out in the API response fields: `status`,
-`scope`, `limitations[]`, `biological_validation`.
+| Status | Covers |
+|---|---|
+| Checked | numerical match with the published model, invariants, reproducibility, cross-validation inside one assay and one scaffold |
+| Not checked | external validation on new scaffolds, cell lines, or patients; RF→upstream inhibition mapping; real single-cell distributions; cell death |
+| Out of scope | tumour shrinkage, patient response, any drug-efficacy gain from quantum computation, splitting variability into its causes |
 
-| Grade | Covers | Does not cover |
-|---|---|---|
-| Implemented | input→computation→visualisation, restricted RF, stochastic repeats, error blocking | anything about real cells |
-| Numerically matched | published model, invariants, reproducibility | that this is the right model |
-| Within-series statistics | cross-validation inside one assay and one scaffold | external validation, new scaffolds, cell lines, patients |
-| Unvalidated | RF→upstream inhibition mapping, real single-cell distributions, cell death | — |
-
-Out of scope: tumour shrinkage, patient response, any drug-efficacy gain from quantum computation,
-and splitting variability into its causes.
-
-## Limits
+The same split appears in the API response: `status`, `scope`, `limitations[]`, `biological_validation`.
 
 The bridge treats a measured cellular IC50 as the model's upstream half-maximal concentration.
 
